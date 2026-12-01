@@ -1,0 +1,441 @@
+{
+ "mes": "2026-12",
+ "mes_nombre": "Diciembre 2026",
+ "dias_mes": 31,
+ "final": false,
+ "actualizado": "01/12/2026 05:25",
+ "media": 227.08,
+ "dias": [
+  {
+   "fecha": "2026-12-01",
+   "periodos": 96,
+   "precio": 227.08,
+   "media": 227.08,
+   "min": 195.37,
+   "max": 287.46,
+   "cuartos": [
+    245.22,
+    242.06,
+    238.76,
+    228.19,
+    222.59,
+    220.4,
+    211.6,
+    205.63,
+    211.6,
+    205.0,
+    205.0,
+    202.17,
+    205.0,
+    202.17,
+    202.17,
+    202.17,
+    202.17,
+    200.73,
+    200.73,
+    202.0,
+    202.17,
+    202.17,
+    205.0,
+    213.0,
+    203.57,
+    213.0,
+    221.85,
+    230.0,
+    242.55,
+    256.24,
+    259.37,
+    265.02,
+    276.0,
+    275.01,
+    268.48,
+    256.24,
+    250.87,
+    230.0,
+    209.58,
+    195.37,
+    215.0,
+    211.0,
+    203.17,
+    200.0,
+    210.7,
+    205.95,
+    205.0,
+    203.17,
+    203.27,
+    202.42,
+    202.42,
+    202.42,
+    202.49,
+    202.5,
+    202.5,
+    202.5,
+    202.5,
+    202.5,
+    203.07,
+    204.0,
+    203.83,
+    210.7,
+    213.7,
+    220.78,
+    203.57,
+    221.85,
+    222.63,
+    222.59,
+    213.0,
+    232.07,
+    257.18,
+    268.96,
+    265.0,
+    275.0,
+    280.92,
+    283.67,
+    287.46,
+    280.09,
+    277.99,
+    273.28,
+    277.16,
+    271.87,
+    271.87,
+    268.7,
+    265.0,
+    260.0,
+    255.0,
+    230.0,
+    241.08,
+    232.06,
+    230.0,
+    215.0,
+    228.46,
+    217.0,
+    209.27,
+    195.5
+   ],
+   "pt": 227.85,
+   "distintos": 5,
+   "periodos_totales": 96
+  }
+ ],
+ "ranking": [
+  {
+   "puesto": 1,
+   "nombre": "Imanol",
+   "apuesta": 172.89,
+   "diferencia": -54.19
+  },
+  {
+   "puesto": 2,
+   "nombre": "Julián Mateo",
+   "apuesta": 166.14,
+   "diferencia": -60.94
+  },
+  {
+   "puesto": 3,
+   "nombre": "Javier Calás",
+   "apuesta": 165.0,
+   "diferencia": -62.08
+  },
+  {
+   "puesto": 4,
+   "nombre": "Víctor González",
+   "apuesta": 142.0,
+   "diferencia": -85.08
+  },
+  {
+   "puesto": 5,
+   "nombre": "Mahdi",
+   "apuesta": 135.0,
+   "diferencia": -92.08
+  },
+  {
+   "puesto": 6,
+   "nombre": "Estela Ardit Martínez",
+   "apuesta": 121.0,
+   "diferencia": -106.08
+  }
+ ],
+ "rivales": [
+  {
+   "nombre": "🤖 Persistencia",
+   "apuesta": 167.89,
+   "explicacion": "La media del mes anterior (11/2026).",
+   "diferencia": -59.19
+  },
+  {
+   "nombre": "🤖 Últimos 7 días",
+   "apuesta": 197.09,
+   "explicacion": "La media de los últimos 7 días del mes anterior.",
+   "diferencia": -29.99
+  },
+  {
+   "nombre": "🤖 Año pasado",
+   "apuesta": 77.91,
+   "explicacion": "La media del mismo mes del año anterior (12/2025).",
+   "diferencia": -149.17
+  }
+ ],
+ "otros_anios": [
+  {
+   "anio": 2025,
+   "media": 77.91,
+   "dias": [
+    {
+     "dia": 1,
+     "precio": 91.78
+    },
+    {
+     "dia": 2,
+     "precio": 88.65
+    },
+    {
+     "dia": 3,
+     "precio": 70.42
+    },
+    {
+     "dia": 4,
+     "precio": 64.77
+    },
+    {
+     "dia": 5,
+     "precio": 70.61
+    },
+    {
+     "dia": 6,
+     "precio": 33.07
+    },
+    {
+     "dia": 7,
+     "precio": 32.3
+    },
+    {
+     "dia": 8,
+     "precio": 55.32
+    },
+    {
+     "dia": 9,
+     "precio": 63.17
+    },
+    {
+     "dia": 10,
+     "precio": 103.01
+    },
+    {
+     "dia": 11,
+     "precio": 96.19
+    },
+    {
+     "dia": 12,
+     "precio": 97.19
+    },
+    {
+     "dia": 13,
+     "precio": 79.2
+    },
+    {
+     "dia": 14,
+     "precio": 78.57
+    },
+    {
+     "dia": 15,
+     "precio": 92.47
+    },
+    {
+     "dia": 16,
+     "precio": 94.53
+    },
+    {
+     "dia": 17,
+     "precio": 101.41
+    },
+    {
+     "dia": 18,
+     "precio": 85.05
+    },
+    {
+     "dia": 19,
+     "precio": 102.76
+    },
+    {
+     "dia": 20,
+     "precio": 70.77
+    },
+    {
+     "dia": 21,
+     "precio": 61.48
+    },
+    {
+     "dia": 22,
+     "precio": 70.6
+    },
+    {
+     "dia": 23,
+     "precio": 77.91
+    },
+    {
+     "dia": 24,
+     "precio": 40.64
+    },
+    {
+     "dia": 25,
+     "precio": 48.7
+    },
+    {
+     "dia": 26,
+     "precio": 89.2
+    },
+    {
+     "dia": 27,
+     "precio": 80.12
+    },
+    {
+     "dia": 28,
+     "precio": 78.94
+    },
+    {
+     "dia": 29,
+     "precio": 107.2
+    },
+    {
+     "dia": 30,
+     "precio": 91.23
+    },
+    {
+     "dia": 31,
+     "precio": 97.82
+    }
+   ],
+   "faltan": []
+  },
+  {
+   "anio": 2024,
+   "media": 111.24,
+   "dias": [
+    {
+     "dia": 1,
+     "precio": 126.52
+    },
+    {
+     "dia": 2,
+     "precio": 143.21
+    },
+    {
+     "dia": 3,
+     "precio": 140.43
+    },
+    {
+     "dia": 4,
+     "precio": 133.37
+    },
+    {
+     "dia": 5,
+     "precio": 135.26
+    },
+    {
+     "dia": 6,
+     "precio": 117.59
+    },
+    {
+     "dia": 7,
+     "precio": 36.67
+    },
+    {
+     "dia": 8,
+     "precio": 22.19
+    },
+    {
+     "dia": 9,
+     "precio": 67.19
+    },
+    {
+     "dia": 10,
+     "precio": 134.22
+    },
+    {
+     "dia": 11,
+     "precio": 139.09
+    },
+    {
+     "dia": 12,
+     "precio": 146.67
+    },
+    {
+     "dia": 13,
+     "precio": 143.73
+    },
+    {
+     "dia": 14,
+     "precio": 128.84
+    },
+    {
+     "dia": 15,
+     "precio": 102.99
+    },
+    {
+     "dia": 16,
+     "precio": 120.86
+    },
+    {
+     "dia": 17,
+     "precio": 121.85
+    },
+    {
+     "dia": 18,
+     "precio": 113.44
+    },
+    {
+     "dia": 19,
+     "precio": 75.92
+    },
+    {
+     "dia": 20,
+     "precio": 114.67
+    },
+    {
+     "dia": 21,
+     "precio": 94.73
+    },
+    {
+     "dia": 22,
+     "precio": 53.93
+    },
+    {
+     "dia": 23,
+     "precio": 46.57
+    },
+    {
+     "dia": 24,
+     "precio": 73.85
+    },
+    {
+     "dia": 25,
+     "precio": 100.94
+    },
+    {
+     "dia": 26,
+     "precio": 133.94
+    },
+    {
+     "dia": 27,
+     "precio": 133.6
+    },
+    {
+     "dia": 28,
+     "precio": 133.13
+    },
+    {
+     "dia": 29,
+     "precio": 136.15
+    },
+    {
+     "dia": 30,
+     "precio": 140.94
+    },
+    {
+     "dia": 31,
+     "precio": 135.86
+    }
+   ],
+   "faltan": []
+  }
+ ]
+}
