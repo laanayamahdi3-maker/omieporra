@@ -69,10 +69,16 @@ h2 { font-size: 1.4rem; margin: 48px 0 6px; letter-spacing: -0.01em; }
 .tarjeta p { margin: 0; color: var(--ink-2); font-size: 0.95rem; flex: 1; }
 .tarjeta .ir { color: var(--media); font-weight: 600; font-size: 0.95rem; }
 
+/* Resumen del último mes */
+.resumen { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.resumen img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; }
+.resumen p { color: var(--ink-2); margin: 0 0 16px; }
+
 footer { color: var(--muted); font-size: 0.85rem; margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
 @media (max-width: 720px) {
-  .cifras, .pasos, .tarjetas { grid-template-columns: 1fr; }
+  .cifras, .pasos, .tarjetas, .resumen { grid-template-columns: 1fr; }
   .portada { padding: 36px 0 24px; }
 }
 </style>
@@ -105,6 +111,17 @@ footer { color: var(--muted); font-size: 0.85rem; margin-top: 56px; padding-top:
     <div class="cifra"><div class="l" id="c2-l">Va primero</div><div class="v" id="c2-v"></div><div class="n" id="c2-n"></div></div>
     <div class="cifra"><div class="l" id="c3-l"></div><div class="v num" id="c3-v"></div><div class="n" id="c3-n"></div></div>
   </section>
+
+  <div id="bloque-resumen" hidden>
+    <h2 id="resumen-titulo"></h2>
+    <div class="resumen">
+      <a id="resumen-enlace" target="_blank"><img id="resumen-img" alt="" width="1080" height="1350"></a>
+      <div>
+        <p>La tarjeta del último mes terminado: precio medio, podio, premios y datos curiosos. Descárgala y compártela en clase.</p>
+        <a class="boton" id="resumen-descargar">Descargar imagen</a>
+      </div>
+    </div>
+  </div>
 
   <h2>Cómo funciona</h2>
   <p class="sub">Tres pasos, cada mes.</p>
@@ -173,6 +190,15 @@ footer { color: var(--muted); font-size: 0.85rem; margin-top: 56px; padding-top:
     $("c3-l").textContent = "Apuestas para " + D.proximo_nombre;
     $("c3-v").textContent = "Cerradas";
     $("c3-n").textContent = D.apuestas_proximo + " apuestas";
+  }
+  if (D.resumen) {
+    $("bloque-resumen").hidden = false;
+    $("resumen-titulo").textContent = "Resumen de " + D.resumen.mes_nombre;
+    $("resumen-img").src = D.resumen.png;
+    $("resumen-img").alt = "Resumen de " + D.resumen.mes_nombre + ": precio medio, podio, premios y datos del mes";
+    $("resumen-enlace").href = D.resumen.png;
+    $("resumen-descargar").href = D.resumen.png;
+    $("resumen-descargar").setAttribute("download", D.resumen.png);
   }
   $("actualizado").textContent = "Última actualización: " + D.actualizado + ".";
 })();

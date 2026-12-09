@@ -10,6 +10,7 @@ Este repositorio descarga solo los datos de OMIE todos los días, calcula la med
 | `apuestas.csv` | Reserva: apuestas a mano, solo si un mes no tiene apuestas en el formulario. |
 | `apuestas/AAAA-MM.csv` | Apuestas apuntadas a mano para un mes concreto; mandan sobre el formulario. |
 | `omieporra.py` | El programa que descarga OMIE y calcula todo. |
+| `resumen.py` | Dibuja la tarjeta de resumen de cada mes terminado. |
 | `extras.py` | Cálculos opcionales para la web (curva del día, Portugal, otros años, rivales, clasificación general, premios y perfiles). |
 | `config/participantes.json` | Nombre bueno de cada participante y otras formas en que lo ha escrito. |
 | `requirements.txt` | Librerías de Python que necesita el programa. |
@@ -78,6 +79,7 @@ El título de la primera debe contener «por qué» o «argumento», y el de la 
 - **Premios** (no suman puntos): 🎯 Francotirador, 📈 Optimista y 📉 Pesimista de cada mes; 🧠 Analista, ⚖️ Regular y 🔥 Remontada de todos los meses.
 - **Perfiles**: historial de cada participante (apuesta, media real, puesto y puntos de cada mes).
 - **Fuentes** para informarse y **glosario**.
+- **Resumen de fin de mes:** cuando termina un mes se dibuja una tarjeta (`resultados/resumen_AAAA-MM.png`) con la media final, el podio, los premios y datos curiosos. Sale en la página de inicio, con botón para descargarla, y en «Todos los meses» (enlace **Resumen**).
 
 ### Mismo participante con nombres distintos
 Si alguien escribe su nombre de varias formas (por ejemplo «Imanol» y «Imanol Gil Ors»), apúntalo en `config/participantes.json`:
