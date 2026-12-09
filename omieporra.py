@@ -506,6 +506,8 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
     })
     try:
         datos["general"] = extras.clasificacion_general(todos)
+        datos["perfiles"] = extras.perfiles(todos)
+        datos["logros"] = extras.logros(todos)
     except Exception as e:  # noqa: BLE001 - lo extra nunca para la web
         print(f"  AVISO: sin clasificación general: {e}")
     # "<\/" evita que un nombre con "</script>" rompa la página

@@ -7,6 +7,8 @@ que si algo falla aquí la actualización diaria sigue funcionando igual.
 """
 
 import calendar
+import json
+import statistics
 from datetime import date
 from pathlib import Path
 
@@ -186,24 +188,54 @@ def rivales(anio, mes, ahora, datos_del_mes, anios_anteriores):
 
 # ---------------------------------------------------------------- clasificación general
 
+FICHERO_PARTICIPANTES = Path("config") / "participantes.json"
+PUNTOS_POR_PUESTO = {1: 10, 2: 7, 3: 5, 4: 3}  # del 5º en adelante, 1 punto por participar
+
 
 def clave_nombre(nombre):
     return " ".join(str(nombre).lower().split())
 
 
-def clasificacion_general(resultados):
-    """Suma de todos los meses TERMINADOS: meses jugados, victorias, error medio,
-    sesgo (si suele pasarse o quedarse corto) y mejor puesto de cada uno."""
+def leer_alias(fichero=FICHERO_PARTICIPANTES):
+    """{nombre en minúsculas: nombre bueno}, a partir de config/participantes.json."""
+    if not fichero.exists():
+        return {}
+    datos = json.loads(fichero.read_text(encoding="utf-8"))
+    alias = {}
+    for bueno, otros in datos.items():
+        if bueno.startswith("_"):
+            continue
+        for n in [bueno, *otros]:
+            alias[clave_nombre(n)] = bueno
+    return alias
+
+
+def nombre_bueno(nombre, alias):
+    return alias.get(clave_nombre(nombre), str(nombre).strip())
+
+
+def puntos(puesto):
+    return PUNTOS_POR_PUESTO.get(puesto, 1)
+
+
+def clasificacion_general(resultados, alias=None):
+    """Suma de todos los meses TERMINADOS: puntos por puesto (10, 7, 5, 3 y 1),
+    victorias, podios, error medio, sesgo (si suele pasarse o quedarse corto) y mejor puesto."""
+    alias = leer_alias() if alias is None else alias
     jugadores = {}
     for r in resultados:
         if not r.get("final"):
             continue
         for f in r.get("ranking", []):
-            j = jugadores.setdefault(clave_nombre(f["nombre"]), {
-                "nombre": f["nombre"], "meses": 0, "victorias": 0, "errores": [], "difs": [], "mejor": None,
+            nombre = nombre_bueno(f["nombre"], alias)
+            j = jugadores.setdefault(clave_nombre(nombre), {
+                "nombre": nombre, "meses": 0, "puntos": 0, "victorias": 0, "podios": 0,
+                "errores": [], "difs": [], "mejor": None,
             })
             j["meses"] += 1
+            j["puntos"] += puntos(f["puesto"])
             j["victorias"] += 1 if f["puesto"] == 1 else 0
+            j["podios"] += 1 if f["puesto"] <= 3 else 0
             j["errores"].append(abs(f["diferencia"]))
             j["difs"].append(f["diferencia"])
             j["mejor"] = f["puesto"] if j["mejor"] is None else min(j["mejor"], f["puesto"])
@@ -211,15 +243,75 @@ def clasificacion_general(resultados):
         {
             "nombre": j["nombre"],
             "meses": j["meses"],
+            "puntos": j["puntos"],
             "victorias": j["victorias"],
+            "podios": j["podios"],
             "error_medio": round(sum(j["errores"]) / len(j["errores"]), 2),
             "sesgo": round(sum(j["difs"]) / len(j["difs"]), 2),
             "mejor_puesto": j["mejor"],
         }
         for j in jugadores.values()
     ]
-    # Primero quien más meses ha ganado; a igualdad, quien menos se equivoca de media
-    return sorted(tabla, key=lambda x: (-x["victorias"], x["error_medio"]))
+    # Primero quien más puntos tiene; a igualdad, más victorias y luego menor error medio
+    return sorted(tabla, key=lambda x: (-x["puntos"], -x["victorias"], x["error_medio"]))
+
+
+def perfiles(resultados, alias=None):
+    """Historial de cada participante, mes a mes (también el mes en curso, marcado como provisional)."""
+    alias = leer_alias() if alias is None else alias
+    gente = {}
+    for r in sorted(resultados, key=lambda x: x["mes"]):
+        for f in r.get("ranking", []):
+            nombre = nombre_bueno(f["nombre"], alias)
+            p = gente.setdefault(clave_nombre(nombre), {"nombre": nombre, "meses": []})
+            p["meses"].append({
+                "mes": r["mes"], "mes_nombre": r["mes_nombre"], "final": bool(r.get("final")),
+                "media": r["media"], "apuesta": f["apuesta"], "diferencia": f["diferencia"],
+                "puesto": f["puesto"], "participantes": len(r["ranking"]),
+                "puntos": puntos(f["puesto"]) if r.get("final") else None,
+            })
+    return sorted(gente.values(), key=lambda p: clave_nombre(p["nombre"]))
+
+
+def logros(resultados, alias=None):
+    """Premios curiosos. No suman puntos: son solo para presumir."""
+    alias = leer_alias() if alias is None else alias
+    del_mes = []
+    finales = [r for r in sorted(resultados, key=lambda x: x["mes"]) if r.get("final") and r.get("ranking")]
+    for r in finales:
+        rk = r["ranking"]
+        n = lambda f: nombre_bueno(f["nombre"], alias)  # noqa: E731
+        cerca = min(rk, key=lambda f: abs(f["diferencia"]))
+        alto = max(rk, key=lambda f: f["apuesta"])
+        bajo = min(rk, key=lambda f: f["apuesta"])
+        del_mes.append({"mes": r["mes"], "mes_nombre": r["mes_nombre"], "premios": [
+            {"icono": "🎯", "titulo": "Francotirador", "nombre": n(cerca),
+             "detalle": f"Se quedó a {abs(cerca['diferencia']):.2f} €/MWh".replace(".", ",")},
+            {"icono": "📈", "titulo": "Optimista", "nombre": n(alto),
+             "detalle": f"La apuesta más alta: {alto['apuesta']:.2f}".replace(".", ",")},
+            {"icono": "📉", "titulo": "Pesimista", "nombre": n(bajo),
+             "detalle": f"La apuesta más baja: {bajo['apuesta']:.2f}".replace(".", ",")},
+        ]})
+
+    historicos = []
+    pf = [p for p in perfiles(finales, alias)]
+    con_dos = [p for p in pf if len(p["meses"]) >= 2]
+    if pf:
+        mejor = min(pf, key=lambda p: statistics.mean(abs(m["diferencia"]) for m in p["meses"]))
+        err = statistics.mean(abs(m["diferencia"]) for m in mejor["meses"])
+        historicos.append({"icono": "🧠", "titulo": "Analista", "nombre": mejor["nombre"],
+                           "detalle": f"Menor error medio: {err:.2f} €/MWh".replace(".", ",")})
+    if con_dos:
+        reg = min(con_dos, key=lambda p: statistics.pstdev(abs(m["diferencia"]) for m in p["meses"]))
+        historicos.append({"icono": "⚖️", "titulo": "Regular", "nombre": reg["nombre"],
+                           "detalle": "Su error cambia menos de un mes a otro"})
+        subidas = [(p["meses"][i - 1]["puesto"] - p["meses"][i]["puesto"], p, i)
+                   for p in con_dos for i in range(1, len(p["meses"]))]
+        sube, p, i = max(subidas, key=lambda x: x[0])
+        if sube > 0:
+            historicos.append({"icono": "🔥", "titulo": "Remontada", "nombre": p["nombre"],
+                               "detalle": f"Del {p['meses'][i - 1]['puesto']}º al {p['meses'][i]['puesto']}º en {p['meses'][i]['mes_nombre']}"})
+    return {"meses": list(reversed(del_mes)), "historicos": historicos}
 
 
 def fechas_de(tabla):

@@ -10,7 +10,8 @@ Este repositorio descarga solo los datos de OMIE todos los días, calcula la med
 | `apuestas.csv` | Reserva: apuestas a mano, solo si un mes no tiene apuestas en el formulario. |
 | `apuestas/AAAA-MM.csv` | Apuestas apuntadas a mano para un mes concreto; mandan sobre el formulario. |
 | `omieporra.py` | El programa que descarga OMIE y calcula todo. |
-| `extras.py` | Cálculos opcionales para la web (curva del día, Portugal, otros años, rivales, clasificación general). |
+| `extras.py` | Cálculos opcionales para la web (curva del día, Portugal, otros años, rivales, clasificación general, premios y perfiles). |
+| `config/participantes.json` | Nombre bueno de cada participante y otras formas en que lo ha escrito. |
 | `requirements.txt` | Librerías de Python que necesita el programa. |
 | `.github/workflows/omieporra.yml` | La "tarea automática" de GitHub Actions: se ejecuta cada día a las 14:00 UTC (15:00 en invierno / 16:00 en verano, hora de España). |
 | `datos/` | Ficheros originales de OMIE descargados (uno por día). |
@@ -70,7 +71,20 @@ El título de la primera debe contener «por qué» o «argumento», y el de la 
 - En la web, el apartado **Precios de cada día** guarda la tabla de todos los días de cada mes (se puede ordenar por cualquier columna).
 - **Así va el mes:** lo que necesita cada uno en los días que quedan, si acertó con su margen, los **rivales automáticos** 🤖 (media del mes anterior, últimos 7 días y mismo mes del año pasado) y quién iba primero cada día.
 - **Entender el precio:** curva del día por cuartos de hora (laborables y fines de semana), mapa de calor por horas, España frente a Portugal y el mismo mes en los dos años anteriores.
-- **Clasificación general** (meses terminados), **fuentes** para informarse y **glosario**.
+- **Entender el precio** empieza con los **indicadores del mes**: cuarto de hora más caro y más barato, diferencia media en un día, volatilidad (desviación típica) y periodos a 0 o negativos, más una gráfica con el máximo, la media y el mínimo de cada día.
+- **Clasificación general** (meses terminados) por **puntos**: 1º 10, 2º 7, 3º 5, 4º 3 y 1 por participar. A igualdad, más victorias y menor error medio.
+- **Premios** (no suman puntos): 🎯 Francotirador, 📈 Optimista y 📉 Pesimista de cada mes; 🧠 Analista, ⚖️ Regular y 🔥 Remontada de todos los meses.
+- **Perfiles**: historial de cada participante (apuesta, media real, puesto y puntos de cada mes).
+- **Fuentes** para informarse y **glosario**.
+
+### Mismo participante con nombres distintos
+Si alguien escribe su nombre de varias formas (por ejemplo «Imanol» y «Imanol Gil Ors»), apúntalo en `config/participantes.json`:
+
+```
+"Imanol Gil Ors": ["Imanol"]
+```
+
+A la izquierda, el nombre bueno; a la derecha, las otras formas. La clasificación general, los premios y los perfiles los juntan. La clasificación de cada mes no cambia.
 - Estos apartados son opcionales: si algo falla (por ejemplo, descargar años anteriores), la actualización sigue igual y solo se avisa en el registro.
 
 ## Ejecutarlo a mano
