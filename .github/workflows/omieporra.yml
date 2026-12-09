@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.publicar.outputs.page_url }}
+      url: ${{ steps.publicar.outputs.page_url || steps.publicar2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
 
@@ -55,7 +55,15 @@ jobs:
             echo "No hay cambios que guardar."
           else
             git commit -m "OMIEporra: datos del $(TZ=Europe/Madrid date +%Y-%m-%d)"
-            git push
+            # Si mientras tanto alguien ha guardado otra cosa en GitHub, se trae
+            # y se vuelve a intentar (hasta 3 veces). En caso de choque, mandan los datos recién calculados.
+            for intento in 1 2 3; do
+              if git push; then exit 0; fi
+              echo "GitHub tiene cambios más nuevos: los traigo y lo intento otra vez ($intento/3)"
+              sleep 5
+              git pull --rebase -X theirs origin "$GITHUB_REF_NAME" || { git rebase --abort; exit 1; }
+            done
+            exit 1
           fi
 
       - name: Preparar GitHub Pages
@@ -68,4 +76,24 @@ jobs:
 
       - name: Publicar la web
         id: publicar
+        continue-on-error: true # si GitHub Pages falla, se reintenta abajo
         uses: actions/deploy-pages@v4
+
+      # Segundo intento solo si el primero ha fallado (a veces GitHub Pages falla un momento)
+      - name: Esperar un minuto antes de reintentar
+        if: steps.publicar.outcome == 'failure'
+        run: sleep 60
+
+      - name: Subir la web otra vez
+        if: steps.publicar.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+          name: github-pages-reintento
+
+      - name: Publicar la web (segundo intento)
+        id: publicar2
+        if: steps.publicar.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-reintento
