@@ -291,6 +291,7 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     <ul>
       <li><a href="index.html">Inicio</a></li>
       <li><a href="#h-ranking">Competición</a></li>
+      <li><a href="#h-prevision">Previsión</a></li>
       <li><a href="#h-detalle">Análisis</a></li>
       <li><a href="#h-comparar">Comparar días</a></li>
       <li><a href="#h-fuentes">Aprender</a></li>
@@ -372,6 +373,12 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
   <section class="card" aria-labelledby="h-asi-va">
     <h2 id="h-asi-va">Así va el mes</h2>
     <div id="asi-va"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-prevision">
+    <h2 id="h-prevision">Lo que viene: previsión y El modelo 🤖</h2>
+    <p class="sub">Viento y sol previstos para los próximos días (Open-Meteo) y lo que espera «El modelo», una predicción automática del precio hecha con esos datos.</p>
+    <div id="prevision"></div>
   </section>
 
   <section class="card" aria-labelledby="h-detalle">
@@ -933,7 +940,7 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
   const vacio = (padre, texto) => padre.append(el("p", "sub", texto));
 
   // Gráfica de líneas sencilla con línea guía y recuadro al pasar el ratón o el dedo
-  function graficaLineas(caja, etiquetas, series, cadaX, descripcion) {
+  function graficaLineas(caja, etiquetas, series, cadaX, descripcion, unidad = "€/MWh") {
     caja.innerHTML = "";
     const valores = series.flatMap((se) => se.valores.filter((v) => v !== null && v !== undefined));
     if (!valores.length) { vacio(caja, "Todavía no hay datos."); return; }
@@ -987,7 +994,7 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
         const v = se.valores[i];
         if (v === null || v === undefined) return;
         const f = el("div", "fila"); const k = el("i", "key"); k.style.background = se.color;
-        f.append(k, el("b", null, eur(v) + " €/MWh"), el("span", null, se.nombre)); tip.append(f);
+        f.append(k, el("b", null, eur(v) + " " + unidad), el("span", null, se.nombre)); tip.append(f);
       });
       tip.style.display = "block";
       const izq = x(i) + 12 + tip.offsetWidth > W ? x(i) - tip.offsetWidth - 12 : x(i) + 12;
@@ -1002,6 +1009,53 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     const l = el("div", "leyenda");
     series.forEach((se) => { const sp = el("span"); const i = el("i", "linea"); i.style.background = se.color; sp.append(i, se.nombre); l.append(sp); });
     padre.append(l);
+  }
+
+  // ---------- Lo que viene: previsión del tiempo y El modelo
+  function pintarPrevision() {
+    const caja = $("prevision"); caja.innerHTML = "";
+    const P = D.prevision;
+    if (!P) { vacio(caja, "Se calculará en la próxima actualización."); return; }
+    const nombreMes = (mm) => { const [a, m] = mm.split("-").map(Number); return MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1) + " " + a; };
+    const relativo = (v, normal) => pct.format(Math.abs(v / normal - 1)) + (v >= normal ? " más" : " menos") + " que lo normal";
+    const fi = el("div", "fichas cuatro");
+    [
+      ["Viento próximos 7 días", P.viento_7 == null ? "—" : f0.format(P.viento_7) + " km/h", P.viento_7 == null ? "" : relativo(P.viento_7, P.normal.viento) + " (" + f0.format(P.normal.viento) + " km/h)"],
+      ["Sol próximos 7 días", P.sol_7 == null ? "—" : eur(P.sol_7) + " MJ/m²", P.sol_7 == null ? "" : relativo(P.sol_7, P.normal.sol)],
+      ["El modelo: " + nombreMes(P.mes_actual.mes), eur(P.mes_actual.media) + " €/MWh",
+        "media final prevista (" + P.mes_actual.reales + " días reales, " + P.mes_actual.previstos + " con previsión, " + P.mes_actual.normales + " con tiempo normal)"],
+      ["El modelo: " + nombreMes(P.proximo.mes), eur(P.proximo.media) + " €/MWh",
+        "su apuesta; queda fijada el día 1 y compite como rival 🤖"],
+    ].forEach(([l, v, nota]) => { const f = el("div", "ficha"); f.append(el("div", "l", l), el("div", "v", v), el("div", "l", nota)); fi.append(f); });
+    caja.append(fi);
+
+    caja.append(el("h3", null, "Precio real y precio según El modelo"));
+    caja.append(el("p", "sub", "Las últimas tres semanas (para ver cuánto acierta) y los próximos días con la previsión del tiempo."));
+    const sP = [
+      { nombre: "Precio real", color: "var(--media)", valores: P.dias.map((d) => d.real) },
+      { nombre: "El modelo", color: "var(--apuesta)", valores: P.dias.map((d) => d.modelo) },
+    ];
+    leyenda(caja, sP);
+    const g = el("div", "grafica"); caja.append(g);
+    graficaLineas(g, P.dias.map((d) => fecha(d.fecha)), sP, 5, "Precio real y precio previsto por El modelo");
+
+    caja.append(el("h3", null, "Viento previsto"));
+    caja.append(el("p", "sub", "Velocidad media del viento a 100 m (la altura de los aerogeneradores) en seis zonas con muchos parques eólicos. Con más viento hay más eólica y el precio suele bajar."));
+    const sV = [{ nombre: "Viento (km/h)", color: "var(--t3)", valores: P.dias.map((d) => d.viento) }];
+    const gV = el("div", "grafica"); caja.append(gV);
+    graficaLineas(gV, P.dias.map((d) => fecha(d.fecha)), sV, 5, "Velocidad media del viento a 100 m, días pasados y previstos", "km/h");
+
+    caja.append(el("h3", null, "Cómo piensa El modelo"));
+    const c = P.coef;
+    const ul = el("ul", "lista");
+    [
+      "Cada km/h más de viento cambia el precio en " + signo(c.viento) + " €/MWh.",
+      "Cada MJ/m² más de sol lo cambia en " + signo(c.sol) + " €/MWh.",
+      "Los sábados y domingos, " + signo(c.finde) + " €/MWh (hay menos consumo).",
+      "Ha aprendido con " + P.dias_entrenamiento + " días. En las dos últimas semanas se equivocó de media " + eur(P.error_diario) + " €/MWh por día (en la media del mes el error es menor, porque unos días se compensan con otros).",
+      "No sabe nada del precio del gas, de averías ni de lo que pasa en Francia: es una referencia, no una certeza.",
+    ].forEach((t) => ul.append(el("li", null, t)));
+    caja.append(ul);
   }
 
   // ---------- Generación por tecnología (Red Eléctrica)
@@ -1368,6 +1422,7 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     graficaLineas(g2, Array.from({ length: m.dias_mes }, (_, i) => String(i + 1)), sAnios, 5, "Precio diario del mismo mes en varios años");
   }
   pintarDetalle();
+  pintarPrevision();
 
   // ---------- Comparar dos días
   const DIAS_TODOS = (D.meses || []).flatMap((m) => m.dias).filter((d) => d.cuartos)
@@ -1542,7 +1597,7 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
 
   // Volver a dibujar las gráficas nuevas si cambia el ancho
   let anchoNuevo = $("detalle-mes").clientWidth;
-  window.addEventListener("resize", () => { if ($("detalle-mes").clientWidth !== anchoNuevo) { anchoNuevo = $("detalle-mes").clientWidth; pintarDetalle(); pintarPerfil(); pintarComparador(); } });
+  window.addEventListener("resize", () => { if ($("detalle-mes").clientWidth !== anchoNuevo) { anchoNuevo = $("detalle-mes").clientWidth; pintarDetalle(); pintarPerfil(); pintarComparador(); pintarPrevision(); } });
 
 
   seleccionar(leer("omieporra-nombre"));
