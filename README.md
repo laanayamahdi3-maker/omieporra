@@ -10,6 +10,7 @@ Este repositorio descarga solo los datos de OMIE todos los días, calcula la med
 | `apuestas.csv` | Reserva: apuestas a mano, solo si un mes no tiene apuestas en el formulario. |
 | `apuestas/AAAA-MM.csv` | Apuestas apuntadas a mano para un mes concreto; mandan sobre el formulario. |
 | `omieporra.py` | El programa que descarga OMIE y calcula todo. |
+| `fuentes_ree.py` | Descarga de Red Eléctrica (REData, sin token) la generación por tecnología y la demanda de la península. Guarda copia en `datos/ree/`. |
 | `resumen.py` | Dibuja la tarjeta de resumen de cada mes terminado. |
 | `extras.py` | Cálculos opcionales para la web (curva del día, Portugal, otros años, rivales, clasificación general, premios y perfiles). |
 | `config/participantes.json` | Nombre bueno de cada participante y otras formas en que lo ha escrito. |
@@ -74,7 +75,8 @@ El título de la primera debe contener «por qué» o «argumento», y el de la 
 - **Así va el mes:** lo que necesita cada uno en los días que quedan, si acertó con su margen, los **rivales automáticos** 🤖 (media del mes anterior, últimos 7 días y mismo mes del año pasado) y quién iba primero cada día.
 - **Entender el precio:** curva del día por cuartos de hora (laborables y fines de semana), mapa de calor por horas, España frente a Portugal y el mismo mes en los dos años anteriores.
 - **Entender el precio** empieza con los **indicadores del mes**: cuarto de hora más caro y más barato, diferencia media en un día, volatilidad (desviación típica) y periodos a 0 o negativos, más una gráfica con el máximo, la media y el mínimo de cada día.
-- **Comparar dos días:** eliges dos fechas y ves sus curvas por cuarto de hora y una tabla con media, extremos, volatilidad, Portugal y periodos a 0.
+- **Cómo se produjo la luz** (en «Entender el precio»): electricidad de cada día por tecnología (hidráulica, gas, eólica, solar, nuclear y otras), % renovable, demanda y un gráfico de puntos «¿más renovables, luz más barata?» con su correlación. Datos públicos de Red Eléctrica, que llegan con unos días de retraso.
+- **Comparar dos días:** eliges dos fechas y ves sus curvas por cuarto de hora y una tabla con media, extremos, volatilidad, Portugal, periodos a 0 y, si REE ya los ha publicado, renovable, eólica, solar, gas, nuclear y demanda.
 - **Clasificación general** (meses terminados) por **puntos**: 1º 10, 2º 7, 3º 5, 4º 3 y 1 por participar. A igualdad, más victorias y menor error medio.
 - **Premios** (no suman puntos): 🎯 Francotirador, 📈 Optimista y 📉 Pesimista de cada mes; 🧠 Analista, ⚖️ Regular y 🔥 Remontada de todos los meses.
 - **Perfiles**: historial de cada participante (apuesta, media real, puesto y puntos de cada mes).

@@ -29,6 +29,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import extras  # cálculos opcionales para la web (si fallan, no paran nada)
+import fuentes_ree  # generación por tecnología y demanda (Red Eléctrica, sin token)
 import resumen  # tarjeta de resumen de cada mes terminado
 import matplotlib
 
@@ -490,7 +491,7 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
             "final": r["final"],
             "media": r["media"],
             "dias_mes": r["dias_mes"],
-            "dias": r["dias"],
+            "dias": con_datos_ree(r),
             "otros_anios": r.get("otros_anios", []),
         })
         todos.append(r)
@@ -522,6 +523,18 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
     plantilla = PLANTILLA_WEB.read_text(encoding="utf-8")
     (carpeta / "porra.html").write_text(plantilla.replace("/*__DATOS__*/", json_datos), encoding="utf-8")
     portada(datos, plantilla, carpeta)
+
+
+def con_datos_ree(r):
+    """Los días del mes con lo que publica Red Eléctrica (generación por tecnología,
+    % renovable y demanda) añadido en "ree". Si REE falla, los días quedan igual."""
+    try:
+        anio, mes = map(int, r["mes"].split("-"))
+        ree = fuentes_ree.datos_mes(anio, mes, datetime.now(ZONA).date())
+    except Exception as e:  # noqa: BLE001 - lo extra nunca para la web
+        print(f"  AVISO: sin datos de REE de {r['mes']}: {e}")
+        return r["dias"]
+    return [dict(d, ree=ree[d["fecha"]]) if d["fecha"] in ree else d for d in r["dias"]]
 
 
 def tarjeta_resumen(r, fichero_anterior, nueva, carpeta):

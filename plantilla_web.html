@@ -26,6 +26,7 @@
   --sel: rgba(235, 104, 52, 0.10);
   --good: #006300;
   --s3: #1baf7a;
+  --t1: #257de0; --t2: #f47230; --t3: #00b894; --t4: #f2a600; --t5: #ee7fac; --t6: #008a17;
   --q0: #cde2fb; --q1: #9ec5f4; --q2: #6da7ec; --q3: #3987e5; --q4: #256abf; --q5: #184f95; --q6: #0d366b;
 }
 @media (prefers-color-scheme: dark) {
@@ -48,6 +49,7 @@
     --sel: rgba(217, 89, 38, 0.16);
     --good: #0ca30c;
     --s3: #199e70;
+    --t1: #338ced; --t2: #e76624; --t3: #00a888; --t4: #d28e05; --t5: #e24d8b; --t6: #0aac23;
     --q0: #0d366b; --q1: #184f95; --q2: #256abf; --q3: #3987e5; --q4: #6da7ec; --q5: #9ec5f4; --q6: #cde2fb;
   }
 }
@@ -70,6 +72,7 @@
   --sel: rgba(217, 89, 38, 0.16);
   --good: #0ca30c;
   --s3: #199e70;
+  --t1: #338ced; --t2: #e76624; --t3: #00a888; --t4: #d28e05; --t5: #e24d8b; --t6: #0aac23;
   --q0: #0d366b; --q1: #184f95; --q2: #256abf; --q3: #3987e5; --q4: #6da7ec; --q5: #9ec5f4; --q6: #cde2fb;
 }
 
@@ -257,6 +260,8 @@ h3 { font-size: 1rem; margin: 20px 0 4px; }
 .comparar input[type="date"] { min-width: 0; }
 .key-a, .key-b { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .key-a { background: var(--media); } .key-b { background: var(--apuesta); }
+.barras-ree rect.h:hover { opacity: 0.85; }
+.punto-d { cursor: pointer; }
 .premios { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
 .premio { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--page); }
 .premio .icono { font-size: 1.4rem; line-height: 1; }
@@ -999,6 +1004,154 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     padre.append(l);
   }
 
+  // ---------- Generación por tecnología (Red Eléctrica)
+  const TECNOLOGIAS = [
+    ["Hidráulica", "var(--t1)"], ["Ciclo combinado (gas)", "var(--t2)"], ["Eólica", "var(--t3)"],
+    ["Solar", "var(--t4)"], ["Nuclear", "var(--t5)"], ["Otras", "var(--t6)"],
+  ];
+  const f0 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0, useGrouping: "always" });
+  const gwh = (v) => f0.format(v) + " GWh";
+
+  function pintarRee(cont, m) {
+    const conRee = m.dias.filter((d) => d.ree);
+    if (!conRee.length) { vacio(cont, "Red Eléctrica publica estos datos con unos días de retraso: aparecerán en las próximas actualizaciones."); return; }
+    cont.append(el("p", "sub", "Electricidad producida cada día en la península, por tecnología (datos de Red Eléctrica; llegan con unos días de retraso). " +
+      "Con mucha eólica, solar o hidráulica suele bajar el precio; cuando hace falta mucho gas, sube."));
+    const suma = (f) => conRee.reduce((a, d) => a + f(d), 0);
+    const total = suma((d) => Object.values(d.ree.gen).reduce((a, b) => a + b, 0));
+    const renov = suma((d) => (d.ree.renovable || 0) * Object.values(d.ree.gen).reduce((a, b) => a + b, 0)) / total;
+    const parte = (g) => suma((d) => d.ree.gen[g] || 0) / total;
+    const conDem = conRee.filter((d) => d.ree.demanda != null);
+    const fi = el("div", "fichas cuatro");
+    [
+      ["Renovable", pct.format(renov), "de toda la electricidad producida"],
+      ["Eólica", pct.format(parte("Eólica")), gwh(suma((d) => d.ree.gen["Eólica"] || 0)) + " en el mes"],
+      ["Solar", pct.format(parte("Solar")), gwh(suma((d) => d.ree.gen["Solar"] || 0)) + " en el mes"],
+      ["Ciclo combinado (gas)", pct.format(parte("Ciclo combinado (gas)")), gwh(suma((d) => d.ree.gen["Ciclo combinado (gas)"] || 0)) + " en el mes"],
+      ["Demanda media", conDem.length ? gwh(conDem.reduce((a, d) => a + d.ree.demanda, 0) / conDem.length) : "—", "consumo de un día"],
+    ].forEach(([l, v, nota]) => { const f = el("div", "ficha"); f.append(el("div", "l", l), el("div", "v", v), el("div", "l", nota)); fi.append(f); });
+    cont.append(fi);
+    cont.append(el("p", "sub", "Datos con " + conRee.length + " de " + m.dias.length + " días (" + fecha(conRee[0].fecha) + " a " + fecha(conRee[conRee.length - 1].fecha) + ")."));
+
+    leyenda(cont, TECNOLOGIAS.map(([nombre, color]) => ({ nombre, color })));
+    const g = el("div", "grafica"); cont.append(g);
+    barrasApiladas(g, conRee, m.mes_nombre);
+
+    cont.append(el("h3", null, "¿Más renovables, luz más barata?"));
+    cont.append(el("p", "sub", "Cada punto es un día: a la derecha, más renovable; arriba, más caro. Pasa el ratón o toca un punto."));
+    const g2 = el("div", "grafica"); cont.append(g2);
+    dispersion(g2, conRee);
+    const xs = conRee.map((d) => d.ree.renovable * 100), ys = conRee.map((d) => d.precio);
+    if (xs.length >= 5) {
+      const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length;
+      const cov = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0);
+      const r = cov / Math.sqrt(xs.reduce((a, x) => a + (x - mx) ** 2, 0) * ys.reduce((a, y) => a + (y - my) ** 2, 0));
+      const fuerza = Math.abs(r) >= 0.7 ? "fuerte" : Math.abs(r) >= 0.4 ? "moderada" : "débil";
+      cont.append(el("p", "sub", "Correlación: " + r.toFixed(2).replace(".", ",") + " (relación " + fuerza + (r < 0 ? ": los días con más renovable fueron más baratos" : r > 0 ? ": los días con más renovable no fueron más baratos" : "") +
+        "). Ojo: que dos cosas vayan juntas no prueba que una cause la otra; también influyen el gas, la demanda o Francia."));
+    }
+  }
+
+  // Barras apiladas: GWh de cada tecnología por día, con recuadro al pasar el ratón
+  function barrasApiladas(caja, dias, mesNombre) {
+    caja.innerHTML = "";
+    const W = caja.clientWidth || 640, H = W < 500 ? 240 : 300;
+    const mg = { l: 48, r: 12, t: 24, b: 26 };
+    const iw = W - mg.l - mg.r, ih = H - mg.t - mg.b;
+    const totales = dias.map((d) => TECNOLOGIAS.reduce((a, [n]) => a + (d.ree.gen[n] || 0), 0));
+    const ticks = pasos(0, Math.max(...totales) * 1.05, 5), top = ticks[ticks.length - 1];
+    const y = (v) => mg.t + ih - (v / top) * ih;
+    const paso = iw / dias.length, ancho = Math.max(2, paso - 2);
+    const svg = s("svg", { viewBox: "0 0 " + W + " " + H, height: H, role: "img", class: "barras-ree",
+      "aria-label": "Generación por tecnología de cada día de " + mesNombre });
+    ticks.forEach((v) => {
+      s("line", { x1: mg.l, x2: mg.l + iw, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }, svg);
+      const t = s("text", { x: mg.l - 8, y: y(v) + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 12, class: "num" }, svg);
+      t.textContent = f0.format(v);
+    });
+    const t0 = s("text", { x: 4, y: 10, fill: "var(--muted)", "font-size": 11 }, svg); t0.textContent = "GWh";
+    const tip = el("div", "tooltip");
+    dias.forEach((d, i) => {
+      const x = mg.l + i * paso + (paso - ancho) / 2;
+      let base = 0;
+      TECNOLOGIAS.forEach(([n, color]) => {
+        const v = d.ree.gen[n] || 0;
+        if (v <= 0) return;
+        const alto = Math.max(0, y(base) - y(base + v) - 1); // 1 px de separación entre tramos
+        s("rect", { x, y: y(base + v), width: ancho, height: alto, fill: color }, svg);
+        base += v;
+      });
+      if (i % (W < 500 ? 10 : 5) === 0 || i === dias.length - 1) {
+        const t = s("text", { x: x + ancho / 2, y: H - 8, "text-anchor": i === dias.length - 1 && i > 0 ? "end" : "middle", fill: "var(--muted)", "font-size": 12 }, svg);
+        t.textContent = String(Number(d.fecha.slice(8)));
+      }
+      const zona = s("rect", { x: mg.l + i * paso, y: mg.t, width: paso, height: ih, fill: "transparent", class: "h" }, svg);
+      const mostrar = () => {
+        tip.innerHTML = "";
+        tip.append(el("div", "t", fecha(d.fecha) + " · " + eur(d.precio) + " €/MWh"));
+        [...TECNOLOGIAS].reverse().forEach(([n, color]) => {
+          const f = el("div", "fila"); const k = el("i", "key"); k.style.background = color;
+          f.append(k, el("b", null, gwh(d.ree.gen[n] || 0)), el("span", null, n)); tip.append(f);
+        });
+        tip.append(el("div", "fila", "Renovable: " + pct.format(d.ree.renovable || 0) + (d.ree.demanda != null ? " · Demanda: " + gwh(d.ree.demanda) : "")));
+        tip.style.display = "block";
+        const cx = mg.l + i * paso;
+        const izq = cx + paso + 8 + tip.offsetWidth > W ? cx - tip.offsetWidth - 8 : cx + paso + 8;
+        tip.style.left = Math.max(0, izq) + "px"; tip.style.top = mg.t + "px";
+      };
+      zona.addEventListener("pointerenter", mostrar);
+      zona.addEventListener("pointerdown", mostrar);
+      zona.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+    });
+    caja.append(svg, tip);
+  }
+
+  // Dispersión: % renovable (eje X) frente a precio medio del día (eje Y)
+  function dispersion(caja, dias) {
+    caja.innerHTML = "";
+    const W = caja.clientWidth || 640, H = W < 500 ? 240 : 280;
+    const mg = { l: 48, r: 16, t: 24, b: 40 };
+    const iw = W - mg.l - mg.r, ih = H - mg.t - mg.b;
+    const xs = dias.map((d) => d.ree.renovable * 100), ys = dias.map((d) => d.precio);
+    const tx = pasos(Math.max(0, Math.min(...xs) - 5), Math.min(100, Math.max(...xs) + 5), 5);
+    const ty = pasos(Math.min(0, ...ys), Math.max(...ys) * 1.05, 5);
+    const x = (v) => mg.l + ((v - tx[0]) / (tx[tx.length - 1] - tx[0])) * iw;
+    const y = (v) => mg.t + ih - ((v - ty[0]) / (ty[ty.length - 1] - ty[0])) * ih;
+    const svg = s("svg", { viewBox: "0 0 " + W + " " + H, height: H, role: "img", "aria-label": "Precio medio de cada día frente al porcentaje renovable" });
+    ty.forEach((v) => {
+      s("line", { x1: mg.l, x2: mg.l + iw, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }, svg);
+      const t = s("text", { x: mg.l - 8, y: y(v) + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 12, class: "num" }, svg);
+      t.textContent = v.toLocaleString("es-ES");
+    });
+    tx.forEach((v) => {
+      const t = s("text", { x: x(v), y: mg.t + ih + 18, "text-anchor": "middle", fill: "var(--muted)", "font-size": 12, class: "num" }, svg);
+      t.textContent = v + " %";
+    });
+    const tt = s("text", { x: mg.l + iw, y: H - 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 12 }, svg);
+    tt.textContent = "% renovable del día →";
+    const tu = s("text", { x: 4, y: 10, fill: "var(--muted)", "font-size": 11 }, svg); tu.textContent = "€/MWh";
+    const tip = el("div", "tooltip");
+    dias.forEach((d, i) => {
+      const c = s("circle", { cx: x(xs[i]), cy: y(ys[i]), r: 5, fill: "var(--media)", stroke: "var(--surface)", "stroke-width": 2, class: "punto-d" }, svg);
+      const hit = s("circle", { cx: x(xs[i]), cy: y(ys[i]), r: 12, fill: "transparent", class: "punto-d" }, svg);
+      const mostrar = () => {
+        c.setAttribute("r", 7);
+        tip.innerHTML = "";
+        tip.append(el("div", "t", fecha(d.fecha)));
+        tip.append(el("div", "fila", eur(d.precio) + " €/MWh · " + pct.format(d.ree.renovable) + " renovable"));
+        tip.append(el("div", "fila", "Eólica " + gwh(d.ree.gen["Eólica"] || 0) + " · Gas " + gwh(d.ree.gen["Ciclo combinado (gas)"] || 0)));
+        tip.style.display = "block";
+        const px = x(xs[i]);
+        tip.style.left = Math.max(0, px + 12 + tip.offsetWidth > W ? px - tip.offsetWidth - 12 : px + 12) + "px";
+        tip.style.top = Math.max(0, y(ys[i]) - 30) + "px";
+      };
+      hit.addEventListener("pointerenter", mostrar);
+      hit.addEventListener("pointerdown", mostrar);
+      hit.addEventListener("pointerleave", () => { c.setAttribute("r", 5); tip.style.display = "none"; });
+    });
+    caja.append(svg, tip);
+  }
+
   // ---------- Así va el mes: lo que necesita cada uno, rivales y carrera
   (function () {
     const caja = $("asi-va");
@@ -1123,6 +1276,10 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
       const gI = el("div", "grafica"); cont.append(gI);
       graficaLineas(gI, porDia.map((d) => fecha(d.fecha)), sI, 5, "Máximo, media y mínimo de cada día de " + m.mes_nombre);
     } else vacio(cont, "Sin precios por cuarto de hora este mes.");
+
+    // 0b) Cómo se produjo la luz (Red Eléctrica)
+    cont.append(el("h3", null, "Cómo se produjo la luz"));
+    pintarRee(cont, m);
 
     // 1) Curva del día: media de cada cuarto de hora, laborables y fines de semana
     cont.append(el("h3", null, "La curva del día"));
@@ -1261,6 +1418,11 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     fila("Volatilidad (desviación típica)", ra.desv, rb.desv);
     if (a.pt !== undefined && b.pt !== undefined) fila("Precio medio en Portugal (€/MWh)", a.pt, b.pt);
     fila("Cuartos de hora a 0 o negativos", ra.ceros, rb.ceros, String);
+    if (a.ree && b.ree) {
+      fila("Renovable (%)", a.ree.renovable * 100, b.ree.renovable * 100);
+      ["Eólica", "Solar", "Hidráulica", "Ciclo combinado (gas)", "Nuclear"].forEach((n) => fila(n + " (GWh)", a.ree.gen[n] || 0, b.ree.gen[n] || 0));
+      if (a.ree.demanda != null && b.ree.demanda != null) fila("Demanda (GWh)", a.ree.demanda, b.ree.demanda);
+    }
     t.append(th, tb);
     const w = el("div", "tabla-scroll"); w.append(t); caja.append(w);
     const dif = rb.media - ra.media;
