@@ -30,6 +30,7 @@ from zoneinfo import ZoneInfo
 
 import extras  # cálculos opcionales para la web (si fallan, no paran nada)
 import fuentes_ree  # generación por tecnología y demanda (Red Eléctrica, sin token)
+import prevision  # previsión del tiempo (Open-Meteo) y «El modelo»
 import resumen  # tarjeta de resumen de cada mes terminado
 import matplotlib
 
@@ -518,6 +519,10 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
         datos["logros"] = extras.logros(todos)
     except Exception as e:  # noqa: BLE001 - lo extra nunca para la web
         print(f"  AVISO: sin clasificación general: {e}")
+    try:
+        datos["prevision"] = prevision.calcular(todos, resultado["mes"], proximo, datetime.now(ZONA).date())
+    except Exception as e:  # noqa: BLE001 - lo extra nunca para la web
+        print(f"  AVISO: sin previsión del tiempo ni modelo: {e}")
     # "<\/" evita que un nombre con "</script>" rompa la página
     json_datos = json.dumps(datos, ensure_ascii=False).replace("</", "<\\/")
     plantilla = PLANTILLA_WEB.read_text(encoding="utf-8")
@@ -640,6 +645,12 @@ def main():
         extra["rivales"] = extras.rivales(anio, mes, ahora, datos_del_mes, extra["otros_anios"])
     except Exception as e:  # noqa: BLE001
         print(f"  AVISO: sin otros años ni rivales: {e}")
+    try:
+        modelo = prevision.rival_del_mes(etiqueta)  # fijado antes del día 1
+        if modelo:
+            extra.setdefault("rivales", []).append(modelo)
+    except Exception as e:  # noqa: BLE001
+        print(f"  AVISO: sin El modelo como rival: {e}")
     resultado = guardar_resultado(tabla_ranking, tabla, etiqueta, ahora, extra)
     pagina_web(resultado, proximo, apuestas_proximo)
 
