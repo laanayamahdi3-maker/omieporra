@@ -17,7 +17,8 @@ Este repositorio descarga solo los datos de OMIE todos los días, calcula la med
 | `datos/` | Ficheros originales de OMIE descargados (uno por día). |
 | `omieporra_AAAA-MM.xlsx` / `.png` | Los resultados de cada mes. |
 | `resultados/AAAA-MM.json` | Resumen de cada mes que usa la web (historial). |
-| `plantilla_web.html` | El diseño de la página web. |
+| `plantilla_web.html` | El diseño de la página de la porra (`porra.html`). |
+| `plantilla_inicio.html` | La página de inicio (portada) de la web. |
 
 ## Cómo apuesta cada compañero (Google Forms)
 
@@ -110,6 +111,8 @@ Pulsa sobre la ejecución en rojo → paso con la ❌ → al final del texto ver
 
 Cada ejecución publica el ranking y la gráfica en GitHub Pages:
 **https://laanayamahdi3-maker.github.io/omieporra/**
+
+La dirección principal abre la **página de inicio** (qué es, cifras del mes y accesos). La porra completa está en `porra.html`, con un menú para saltar a Competición, Análisis, Comparar días y Aprender.
 
 Para que funcione (una sola vez):
 1. *Settings → General →* abajo del todo, *Danger Zone → Change visibility →* **Public** (GitHub Pages gratis solo funciona en repositorios públicos).
