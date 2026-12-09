@@ -242,6 +242,14 @@ h3 { font-size: 1rem; margin: 20px 0 4px; }
 .fuentes li, .glosario li { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--page); }
 .fuentes b, .glosario b { display: block; }
 
+.fichas.cuatro { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 8px; }
+.premios { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
+.premio { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--page); }
+.premio .icono { font-size: 1.4rem; line-height: 1; }
+.premio b { display: block; margin-top: 4px; }
+.premio .n { font-weight: 600; }
+.premio .d { color: var(--ink-2); font-size: 0.85rem; }
+
 footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 28px; }
 
 @media (max-width: 720px) {
@@ -347,6 +355,16 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
   <section class="card" aria-labelledby="h-general">
     <h2 id="h-general">Clasificación general</h2>
     <div id="general"></div>
+    <h3>Premios</h3>
+    <p class="sub">Premios curiosos de cada mes terminado. No suman puntos: son solo para presumir.</p>
+    <div id="logros"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-perfiles">
+    <h2 id="h-perfiles">Perfiles</h2>
+    <p class="sub">Elige a un participante para ver su historial.</p>
+    <div class="pestanas" id="pestanas-perfil" role="group" aria-label="Participante"></div>
+    <div id="perfil"></div>
   </section>
 
   <section class="card" aria-labelledby="h-fuentes">
@@ -898,7 +916,8 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     const salto = W < 500 ? cadaX * 2 : cadaX; // en el móvil, menos etiquetas para que no se monten
     etiquetas.forEach((e, i) => {
       if (i % salto !== 0) return;
-      const t = s("text", { x: x(i), y: H - 8, "text-anchor": "middle", fill: "var(--muted)", "font-size": 12 }, svg);
+      const ancla = n > 1 && i === n - 1 ? "end" : "middle"; // la última etiqueta, pegada al borde, no se corta
+      const t = s("text", { x: x(i), y: H - 8, "text-anchor": ancla, fill: "var(--muted)", "font-size": 12 }, svg);
       t.textContent = e;
     });
     series.forEach((se) => {
@@ -1028,6 +1047,46 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     const m = MESES_DETALLE.find((x) => x.mes === mesDetalle);
     const conCuartos = m.dias.filter((d) => d.cuartos);
 
+    // 0) Indicadores del mes: extremos, periodos a 0 o negativos y volatilidad
+    cont.append(el("h3", null, "Indicadores del mes"));
+    if (conCuartos.length) {
+      let caro = null, barato = null, ceros = 0, total = 0;
+      const porDia = conCuartos.map((d) => {
+        const v = d.cuartos.filter((x) => x !== null);
+        total += v.length; ceros += v.filter((x) => x <= 0).length;
+        d.cuartos.forEach((x, i) => {
+          if (x === null) return;
+          if (!caro || x > caro.v) caro = { v: x, f: d.fecha, i };
+          if (!barato || x < barato.v) barato = { v: x, f: d.fecha, i };
+        });
+        const med = v.reduce((a, b) => a + b, 0) / v.length;
+        const desv = Math.sqrt(v.reduce((a, b) => a + (b - med) ** 2, 0) / v.length);
+        return { fecha: d.fecha, max: Math.max(...v), min: Math.min(...v), media: med, desv };
+      });
+      const rango = porDia.reduce((a, d) => a + (d.max - d.min), 0) / porDia.length;
+      const volat = porDia.reduce((a, d) => a + d.desv, 0) / porDia.length;
+      const fi = el("div", "fichas cuatro");
+      [
+        ["Cuarto de hora más caro", eur(caro.v) + " €/MWh", fecha(caro.f) + " · " + horaDe(caro.i)],
+        ["Cuarto de hora más barato", eur(barato.v) + " €/MWh", fecha(barato.f) + " · " + horaDe(barato.i)],
+        ["Diferencia media en un día", eur(rango) + " €/MWh", "entre su cuarto más caro y el más barato"],
+        ["Volatilidad media", eur(volat) + " €/MWh", "cuánto se mueve el precio dentro del día (desviación típica)"],
+        ["Periodos a 0 o negativos", pct.format(ceros / total), ceros + " de " + total + " cuartos de hora"],
+      ].forEach(([l, v, nota]) => {
+        const f = el("div", "ficha"); f.append(el("div", "l", l), el("div", "v", v), el("div", "l", nota)); fi.append(f);
+      });
+      cont.append(fi);
+      cont.append(el("p", "sub", "Máximo, media y mínimo de cada día: cuanto más separadas están las líneas, más se ha movido el precio ese día."));
+      const sI = [
+        { nombre: "Máximo", color: "var(--apuesta)", valores: porDia.map((d) => Math.round(d.max * 100) / 100) },
+        { nombre: "Media", color: "var(--media)", valores: porDia.map((d) => Math.round(d.media * 100) / 100) },
+        { nombre: "Mínimo", color: "var(--s3)", valores: porDia.map((d) => Math.round(d.min * 100) / 100) },
+      ];
+      leyenda(cont, sI);
+      const gI = el("div", "grafica"); cont.append(gI);
+      graficaLineas(gI, porDia.map((d) => fecha(d.fecha)), sI, 5, "Máximo, media y mínimo de cada día de " + m.mes_nombre);
+    } else vacio(cont, "Sin precios por cuarto de hora este mes.");
+
     // 1) Curva del día: media de cada cuarto de hora, laborables y fines de semana
     cont.append(el("h3", null, "La curva del día"));
     cont.append(el("p", "sub", "Precio medio de cada cuarto de hora del mes. A mediodía suele bajar por la solar y al anochecer sube."));
@@ -1122,24 +1181,99 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     const G = D.general || [];
     if (!G.length) { vacio(caja, "Aparecerá cuando termine el primer mes con apuestas."); return; }
     const t = el("table", "tabla-simple"); const h = el("tr");
-    ["Puesto", "Nombre", "Meses", "Victorias", "Error medio", "Suele…", "Mejor puesto"].forEach((c, i) => h.append(el("th", i > 1 ? "r" : "", c)));
+    ["Puesto", "Nombre", "Puntos", "Meses", "Victorias", "Podios", "Error medio", "Suele…", "Mejor puesto"].forEach((c, i) => h.append(el("th", i > 1 ? "r" : "", c)));
     const thead = el("thead"); thead.append(h); const tb = el("tbody");
     G.forEach((g, i) => {
       const tr = el("tr");
-      tr.append(el("td", "num", (i + 1) + "º"), el("td", null, g.nombre), el("td", "r num", String(g.meses)),
-        el("td", "r num", String(g.victorias)), el("td", "r num", eur(g.error_medio) + " €/MWh"),
+      tr.append(el("td", "num", (i + 1) + "º"), el("td", null, g.nombre), el("td", "r num", String(g.puntos ?? "—")),
+        el("td", "r num", String(g.meses)), el("td", "r num", String(g.victorias)), el("td", "r num", String(g.podios ?? "—")),
+        el("td", "r num", eur(g.error_medio) + " €/MWh"),
         el("td", "r", Math.abs(g.sesgo) < 1 ? "acertar de media" : g.sesgo > 0 ? "pasarse (" + signo(g.sesgo) + ")" : "quedarse corto (" + signo(g.sesgo) + ")"),
         el("td", "r num", g.mejor_puesto + "º"));
       tb.append(tr);
     });
     t.append(thead, tb);
     const w = el("div", "tabla-scroll"); w.append(t); caja.append(w);
-    caja.append(el("p", "sub", "Solo cuentan los meses terminados. Orden: más victorias y, a igualdad, menor error medio."));
+    caja.append(el("p", "sub", "Solo cuentan los meses terminados. Puntos de cada mes: 1º 10, 2º 7, 3º 5, 4º 3 y 1 por participar. " +
+      "A igualdad de puntos, más victorias y luego menor error medio."));
   })();
+
+  // ---------- Premios
+  (function () {
+    const caja = $("logros");
+    const L = D.logros || { meses: [], historicos: [] };
+    const tarjetas = (lista) => {
+      const g = el("div", "premios");
+      lista.forEach((p) => {
+        const t = el("div", "premio");
+        t.append(el("span", "icono", p.icono), el("b", null, p.titulo), el("div", "n", p.nombre), el("div", "d", p.detalle));
+        g.append(t);
+      });
+      return g;
+    };
+    if (!L.meses.length) { vacio(caja, "Aparecerán cuando termine el primer mes con apuestas."); return; }
+    if (L.historicos.length) { caja.append(el("p", "sub", "De todos los meses:"), tarjetas(L.historicos)); }
+    L.meses.forEach((m) => { caja.append(el("p", "sub", m.mes_nombre + ":"), tarjetas(m.premios)); });
+  })();
+
+  // ---------- Perfiles
+  const PERFILES = D.perfiles || [];
+  let perfilElegido = PERFILES.length ? PERFILES[0].nombre : null;
+  function pintarPerfil() {
+    const pest = $("pestanas-perfil"); pest.innerHTML = "";
+    const caja = $("perfil"); caja.innerHTML = "";
+    if (!PERFILES.length) { vacio(caja, "Aparecerán cuando haya apuestas."); return; }
+    PERFILES.forEach((p) => {
+      const b = el("button", "pestana", p.nombre); b.type = "button";
+      b.setAttribute("aria-pressed", String(p.nombre === perfilElegido));
+      b.addEventListener("click", () => { perfilElegido = p.nombre; pintarPerfil(); });
+      pest.append(b);
+    });
+    const p = PERFILES.find((x) => x.nombre === perfilElegido) || PERFILES[0];
+    const fin = p.meses.filter((m) => m.final);
+    const error = fin.length ? fin.reduce((a, m) => a + Math.abs(m.diferencia), 0) / fin.length : null;
+    const fichasP = el("div", "fichas cuatro");
+    [
+      ["Meses jugados", String(p.meses.length)],
+      ["Puntos", String(fin.reduce((a, m) => a + (m.puntos || 0), 0))],
+      ["Victorias", String(fin.filter((m) => m.puesto === 1).length)],
+      ["Podios", String(fin.filter((m) => m.puesto <= 3).length)],
+      ["Error medio", error === null ? "—" : eur(error) + " €/MWh"],
+      ["Mejor puesto", fin.length ? Math.min(...fin.map((m) => m.puesto)) + "º" : "—"],
+    ].forEach(([l, v]) => { const f = el("div", "ficha"); f.append(el("div", "l", l), el("div", "v", v)); fichasP.append(f); });
+    caja.append(fichasP);
+    if (!fin.length) caja.append(el("p", "sub", "Todavía no ha terminado ningún mes en el que haya apostado: puntos y error contarán al cerrarse."));
+
+    if (p.meses.length >= 2) {
+      caja.append(el("h3", null, "Su apuesta frente al precio real"));
+      const sP = [
+        { nombre: "Su apuesta", color: "var(--apuesta)", valores: p.meses.map((m) => m.apuesta) },
+        { nombre: "Media real", color: "var(--media)", valores: p.meses.map((m) => m.media) },
+      ];
+      leyenda(caja, sP);
+      const g = el("div", "grafica"); caja.append(g);
+      graficaLineas(g, p.meses.map((m) => m.mes_nombre.slice(0, 3).toLowerCase() + " " + m.mes.slice(2, 4)), sP, 1, "Apuestas de " + p.nombre + " y media real de cada mes");
+    }
+
+    caja.append(el("h3", null, "Historial"));
+    const t = el("table", "tabla-simple"); const h = el("tr");
+    ["Mes", "Apuesta", "Media real", "Diferencia", "Puesto", "Puntos"].forEach((c, i) => h.append(el("th", i ? "r" : "", c)));
+    const th = el("thead"); th.append(h); const tb = el("tbody");
+    [...p.meses].reverse().forEach((m) => {
+      const tr = el("tr");
+      tr.append(el("td", null, m.mes_nombre + (m.final ? "" : " (en curso)")), el("td", "r num", eur(m.apuesta)),
+        el("td", "r num", eur(m.media)), el("td", "r num", signo(m.diferencia)),
+        el("td", "r num", m.puesto + "º de " + m.participantes), el("td", "r num", m.puntos == null ? "—" : String(m.puntos)));
+      tb.append(tr);
+    });
+    t.append(th, tb);
+    const w = el("div", "tabla-scroll"); w.append(t); caja.append(w);
+  }
+  pintarPerfil();
 
   // Volver a dibujar las gráficas nuevas si cambia el ancho
   let anchoNuevo = $("detalle-mes").clientWidth;
-  window.addEventListener("resize", () => { if ($("detalle-mes").clientWidth !== anchoNuevo) { anchoNuevo = $("detalle-mes").clientWidth; pintarDetalle(); } });
+  window.addEventListener("resize", () => { if ($("detalle-mes").clientWidth !== anchoNuevo) { anchoNuevo = $("detalle-mes").clientWidth; pintarDetalle(); pintarPerfil(); } });
 
 
   seleccionar(leer("omieporra-nombre"));
