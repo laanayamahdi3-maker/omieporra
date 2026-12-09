@@ -1,0 +1,34 @@
+name: Tests
+
+# Comprueba que los cálculos siguen bien cada vez que cambia el código.
+# No toca los datos ni la web: si algo sale en rojo, es que un cambio ha roto algo.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "**.py"
+      - "tests/**"
+      - "config/**"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt pytest
+
+      - name: Pasar los tests
+        run: python -m pytest -v
