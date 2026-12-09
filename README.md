@@ -89,6 +89,12 @@ Si alguien escribe su nombre de varias formas (por ejemplo «Imanol» y «Imanol
 A la izquierda, el nombre bueno; a la derecha, las otras formas. La clasificación general, los premios y los perfiles los juntan. La clasificación de cada mes no cambia.
 - Estos apartados son opcionales: si algo falla (por ejemplo, descargar años anteriores), la actualización sigue igual y solo se avisa en el registro.
 
+## Tests automáticos
+
+La carpeta `tests/` comprueba que los cálculos siguen bien: lectura de OMIE (días de 23 a 100 periodos), media del mes (y que octubre y noviembre de 2026 dan la misma media que la publicada), apuestas (plazo, repeticiones, formatos), ranking, puntos, nombres unificados, premios y meses de otros años.
+
+Se pasan solos en GitHub (pestaña **Actions → Tests**) cada vez que cambia el código. Si sale en rojo, un cambio ha roto algo y conviene no publicarlo.
+
 ## Ejecutarlo a mano
 
 Pestaña **Actions** → **OMIEporra** → botón **Run workflow**.
