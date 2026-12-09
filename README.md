@@ -72,6 +72,7 @@ El título de la primera debe contener «por qué» o «argumento», y el de la 
 - **Así va el mes:** lo que necesita cada uno en los días que quedan, si acertó con su margen, los **rivales automáticos** 🤖 (media del mes anterior, últimos 7 días y mismo mes del año pasado) y quién iba primero cada día.
 - **Entender el precio:** curva del día por cuartos de hora (laborables y fines de semana), mapa de calor por horas, España frente a Portugal y el mismo mes en los dos años anteriores.
 - **Entender el precio** empieza con los **indicadores del mes**: cuarto de hora más caro y más barato, diferencia media en un día, volatilidad (desviación típica) y periodos a 0 o negativos, más una gráfica con el máximo, la media y el mínimo de cada día.
+- **Comparar dos días:** eliges dos fechas y ves sus curvas por cuarto de hora y una tabla con media, extremos, volatilidad, Portugal y periodos a 0.
 - **Clasificación general** (meses terminados) por **puntos**: 1º 10, 2º 7, 3º 5, 4º 3 y 1 por participar. A igualdad, más victorias y menor error medio.
 - **Premios** (no suman puntos): 🎯 Francotirador, 📈 Optimista y 📉 Pesimista de cada mes; 🧠 Analista, ⚖️ Regular y 🔥 Remontada de todos los meses.
 - **Perfiles**: historial de cada participante (apuesta, media real, puesto y puntos de cada mes).

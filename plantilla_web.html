@@ -123,7 +123,7 @@ h1 { font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.1; margin: 4px 0 0; }
 /* Tu resultado */
 .yo { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .yo label { font-weight: 600; }
-select {
+select, input[type="date"] {
   font: inherit; color: var(--ink); background: var(--page);
   border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; min-width: 220px; max-width: 100%;
 }
@@ -243,6 +243,11 @@ h3 { font-size: 1rem; margin: 20px 0 4px; }
 .fuentes b, .glosario b { display: block; }
 
 .fichas.cuatro { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 8px; }
+.comparar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-top: 8px; }
+.comparar label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--ink-2); }
+.comparar input[type="date"] { min-width: 0; }
+.key-a, .key-b { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.key-a { background: var(--media); } .key-b { background: var(--apuesta); }
 .premios { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
 .premio { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--page); }
 .premio .icono { font-size: 1.4rem; line-height: 1; }
@@ -350,6 +355,17 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     <p class="sub">Por qué el precio sube o baja: la curva del día, el mapa de calor, España frente a Portugal y el mismo mes en otros años.</p>
     <div class="pestanas" id="pestanas-detalle" role="group" aria-label="Mes"></div>
     <div id="detalle-mes"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-comparar">
+    <h2 id="h-comparar">Comparar dos días</h2>
+    <p class="sub">Elige dos fechas para ver cómo se movió el precio en cada una, cuarto de hora a cuarto de hora.</p>
+    <div class="comparar">
+      <label><span><i class="key-a"></i>Día A</span><input type="date" id="dia-a"></label>
+      <label><span><i class="key-b"></i>Día B</span><input type="date" id="dia-b"></label>
+      <button type="button" class="pestana" id="dia-cambiar">Intercambiar</button>
+    </div>
+    <div id="comparador"></div>
   </section>
 
   <section class="card" aria-labelledby="h-general">
@@ -1175,6 +1191,76 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
   }
   pintarDetalle();
 
+  // ---------- Comparar dos días
+  const DIAS_TODOS = (D.meses || []).flatMap((m) => m.dias).filter((d) => d.cuartos)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+  function resumenDia(d) {
+    const v = d.cuartos.map((x, i) => [x, i]).filter(([x]) => x !== null);
+    const vals = v.map(([x]) => x);
+    const media = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const max = v.reduce((a, b) => (b[0] > a[0] ? b : a)), min = v.reduce((a, b) => (b[0] < a[0] ? b : a));
+    return {
+      media, max, min, rango: max[0] - min[0],
+      desv: Math.sqrt(vals.reduce((a, b) => a + (b - media) ** 2, 0) / vals.length),
+      ceros: vals.filter((x) => x <= 0).length,
+    };
+  }
+  function pintarComparador() {
+    const caja = $("comparador"); caja.innerHTML = "";
+    const inA = $("dia-a"), inB = $("dia-b");
+    if (!DIAS_TODOS.length) { inA.disabled = inB.disabled = $("dia-cambiar").disabled = true; vacio(caja, "Todavía no hay días con precios por cuarto de hora."); return; }
+    const a = DIAS_TODOS.find((d) => d.fecha === inA.value), b = DIAS_TODOS.find((d) => d.fecha === inB.value);
+    if (!a || !b) { vacio(caja, "No hay datos de " + (!a ? "el día A" : "el día B") + ". Elige una fecha entre el " +
+      fecha(DIAS_TODOS[0].fecha) + " " + DIAS_TODOS[0].fecha.slice(0, 4) + " y el " + fecha(DIAS_TODOS[DIAS_TODOS.length - 1].fecha) + "."); return; }
+    const ra = resumenDia(a), rb = resumenDia(b);
+    const nombreDia = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const sC = [
+      { nombre: "A · " + nombreDia(a.fecha), color: "var(--media)", valores: a.cuartos },
+      { nombre: "B · " + nombreDia(b.fecha), color: "var(--apuesta)", valores: b.cuartos },
+    ];
+    leyenda(caja, sC);
+    const g = el("div", "grafica"); caja.append(g);
+    graficaLineas(g, Array.from({ length: 96 }, (_, i) => horaDe(i)), sC, 12, "Precio por cuarto de hora del día A y del día B");
+
+    const t = el("table", "tabla-simple"); const h = el("tr");
+    ["", "Día A", "Día B", "B − A"].forEach((c, i) => h.append(el("th", i ? "r" : "", c)));
+    const th = el("thead"); th.append(h); const tb = el("tbody");
+    const fila = (nombre, va, vb, texto) => {
+      const tr = el("tr");
+      tr.append(el("td", null, nombre), el("td", "r num", texto ? texto(va) : eur(va)), el("td", "r num", texto ? texto(vb) : eur(vb)),
+        el("td", "r num", texto ? (vb - va > 0 ? "+" : vb - va < 0 ? "−" : "") + Math.abs(vb - va) : signo(vb - va)));
+      tb.append(tr);
+    };
+    fila("Precio medio (€/MWh)", ra.media, rb.media);
+    fila("Cuarto de hora más caro (€/MWh)", ra.max[0], rb.max[0]);
+    tb.lastChild.children[1].textContent += " · " + horaDe(ra.max[1]); tb.lastChild.children[2].textContent += " · " + horaDe(rb.max[1]);
+    fila("Cuarto de hora más barato (€/MWh)", ra.min[0], rb.min[0]);
+    tb.lastChild.children[1].textContent += " · " + horaDe(ra.min[1]); tb.lastChild.children[2].textContent += " · " + horaDe(rb.min[1]);
+    fila("Diferencia entre el más caro y el más barato", ra.rango, rb.rango);
+    fila("Volatilidad (desviación típica)", ra.desv, rb.desv);
+    if (a.pt !== undefined && b.pt !== undefined) fila("Precio medio en Portugal (€/MWh)", a.pt, b.pt);
+    fila("Cuartos de hora a 0 o negativos", ra.ceros, rb.ceros, String);
+    t.append(th, tb);
+    const w = el("div", "tabla-scroll"); w.append(t); caja.append(w);
+    const dif = rb.media - ra.media;
+    caja.append(el("p", "sub", Math.abs(dif) < 0.005 ? "Los dos días tuvieron el mismo precio medio." :
+      "El día B fue " + eur(Math.abs(dif)) + " €/MWh más " + (dif > 0 ? "caro" : "barato") + " de media que el día A (" +
+      pct.format(Math.abs(dif) / Math.abs(ra.media || 1)) + ")."));
+  }
+  (function () {
+    const inA = $("dia-a"), inB = $("dia-b");
+    if (DIAS_TODOS.length) {
+      const primero = DIAS_TODOS[0].fecha, ultimo = DIAS_TODOS[DIAS_TODOS.length - 1].fecha;
+      [inA, inB].forEach((i) => { i.min = primero; i.max = ultimo; });
+      inA.value = ultimo;
+      inB.value = DIAS_TODOS[Math.max(0, DIAS_TODOS.length - 8)].fecha; // por defecto, una semana antes
+    }
+    inA.addEventListener("change", pintarComparador);
+    inB.addEventListener("change", pintarComparador);
+    $("dia-cambiar").addEventListener("click", () => { const x = inA.value; inA.value = inB.value; inB.value = x; pintarComparador(); });
+  })();
+  pintarComparador();
+
   // ---------- Clasificación general
   (function () {
     const caja = $("general");
@@ -1273,7 +1359,7 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
 
   // Volver a dibujar las gráficas nuevas si cambia el ancho
   let anchoNuevo = $("detalle-mes").clientWidth;
-  window.addEventListener("resize", () => { if ($("detalle-mes").clientWidth !== anchoNuevo) { anchoNuevo = $("detalle-mes").clientWidth; pintarDetalle(); pintarPerfil(); } });
+  window.addEventListener("resize", () => { if ($("detalle-mes").clientWidth !== anchoNuevo) { anchoNuevo = $("detalle-mes").clientWidth; pintarDetalle(); pintarPerfil(); pintarComparador(); } });
 
 
   seleccionar(leer("omieporra-nombre"));
