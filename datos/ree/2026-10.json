@@ -1,0 +1,374 @@
+{
+ "2026-10-01": {
+  "gen": {
+   "Hidráulica": 65.2,
+   "Ciclo combinado (gas)": 163.4,
+   "Eólica": 143.6,
+   "Solar": 172.1,
+   "Nuclear": 167.4,
+   "Otras": 63.7
+  },
+  "renovable": 0.5059,
+  "demanda": 691.6
+ },
+ "2026-10-02": {
+  "gen": {
+   "Hidráulica": 74.4,
+   "Ciclo combinado (gas)": 159.4,
+   "Eólica": 158.8,
+   "Solar": 140.7,
+   "Nuclear": 167.4,
+   "Otras": 66.2
+  },
+  "renovable": 0.5032,
+  "demanda": 685.8
+ },
+ "2026-10-03": {
+  "gen": {
+   "Hidráulica": 66.9,
+   "Ciclo combinado (gas)": 120.0,
+   "Eólica": 133.0,
+   "Solar": 114.9,
+   "Nuclear": 167.5,
+   "Otras": 56.9
+  },
+  "renovable": 0.4962,
+  "demanda": 595.9
+ },
+ "2026-10-04": {
+  "gen": {
+   "Hidráulica": 66.0,
+   "Ciclo combinado (gas)": 112.0,
+   "Eólica": 85.2,
+   "Solar": 122.2,
+   "Nuclear": 167.6,
+   "Otras": 54.2
+  },
+  "renovable": 0.469,
+  "demanda": 553.1
+ },
+ "2026-10-05": {
+  "gen": {
+   "Hidráulica": 71.0,
+   "Ciclo combinado (gas)": 151.8,
+   "Eólica": 66.3,
+   "Solar": 148.9,
+   "Nuclear": 167.6,
+   "Otras": 60.4
+  },
+  "renovable": 0.4439,
+  "demanda": 655.0
+ },
+ "2026-10-06": {
+  "gen": {
+   "Hidráulica": 77.5,
+   "Ciclo combinado (gas)": 208.9,
+   "Eólica": 93.9,
+   "Solar": 101.0,
+   "Nuclear": 167.3,
+   "Otras": 65.2
+  },
+  "renovable": 0.3967,
+  "demanda": 671.1
+ },
+ "2026-10-07": {
+  "gen": {
+   "Hidráulica": 61.3,
+   "Ciclo combinado (gas)": 163.2,
+   "Eólica": 140.7,
+   "Solar": 160.7,
+   "Nuclear": 142.2,
+   "Otras": 63.6
+  },
+  "renovable": 0.5114,
+  "demanda": 660.8
+ },
+ "2026-10-08": {
+  "gen": {
+   "Hidráulica": 32.5,
+   "Ciclo combinado (gas)": 92.5,
+   "Eólica": 263.0,
+   "Solar": 169.7,
+   "Nuclear": 143.0,
+   "Otras": 54.9
+  },
+  "renovable": 0.6306,
+  "demanda": 657.7
+ },
+ "2026-10-09": {
+  "gen": {
+   "Hidráulica": 28.0,
+   "Ciclo combinado (gas)": 81.4,
+   "Eólica": 191.2,
+   "Solar": 187.6,
+   "Nuclear": 151.3,
+   "Otras": 53.0
+  },
+  "renovable": 0.6026,
+  "demanda": 621.1
+ },
+ "2026-10-10": {
+  "gen": {
+   "Hidráulica": 41.5,
+   "Ciclo combinado (gas)": 90.2,
+   "Eólica": 84.9,
+   "Solar": 199.5,
+   "Nuclear": 158.3,
+   "Otras": 55.0
+  },
+  "renovable": 0.5356,
+  "demanda": 555.6
+ },
+ "2026-10-11": {
+  "gen": {
+   "Hidráulica": 42.9,
+   "Ciclo combinado (gas)": 110.6,
+   "Eólica": 44.6,
+   "Solar": 165.5,
+   "Nuclear": 164.4,
+   "Otras": 55.4
+  },
+  "renovable": 0.4539,
+  "demanda": 518.3
+ },
+ "2026-10-12": {
+  "gen": {
+   "Hidráulica": 46.0,
+   "Ciclo combinado (gas)": 133.8,
+   "Eólica": 47.5,
+   "Solar": 177.7,
+   "Nuclear": 168.0,
+   "Otras": 55.9
+  },
+  "renovable": 0.4497,
+  "demanda": 535.1
+ },
+ "2026-10-13": {
+  "gen": {
+   "Hidráulica": 51.5,
+   "Ciclo combinado (gas)": 154.5,
+   "Eólica": 53.8,
+   "Solar": 209.2,
+   "Nuclear": 167.9,
+   "Otras": 60.4
+  },
+  "renovable": 0.4683,
+  "demanda": 643.0
+ },
+ "2026-10-14": {
+  "gen": {
+   "Hidráulica": 59.6,
+   "Ciclo combinado (gas)": 156.8,
+   "Eólica": 69.0,
+   "Solar": 194.9,
+   "Nuclear": 167.9,
+   "Otras": 66.6
+  },
+  "renovable": 0.4698,
+  "demanda": 661.3
+ },
+ "2026-10-15": {
+  "gen": {
+   "Hidráulica": 57.6,
+   "Ciclo combinado (gas)": 174.8,
+   "Eólica": 64.1,
+   "Solar": 195.6,
+   "Nuclear": 167.9,
+   "Otras": 68.0
+  },
+  "renovable": 0.453,
+  "demanda": 665.3
+ },
+ "2026-10-16": {
+  "gen": {
+   "Hidráulica": 66.6,
+   "Ciclo combinado (gas)": 175.7,
+   "Eólica": 72.7,
+   "Solar": 187.4,
+   "Nuclear": 167.9,
+   "Otras": 69.1
+  },
+  "renovable": 0.4593,
+  "demanda": 662.0
+ },
+ "2026-10-17": {
+  "gen": {
+   "Hidráulica": 25.4,
+   "Ciclo combinado (gas)": 59.3,
+   "Eólica": 282.7,
+   "Solar": 115.2,
+   "Nuclear": 168.0,
+   "Otras": 47.3
+  },
+  "renovable": 0.6234,
+  "demanda": 591.5
+ },
+ "2026-10-18": {
+  "gen": {
+   "Hidráulica": 22.4,
+   "Ciclo combinado (gas)": 54.3,
+   "Eólica": 304.5,
+   "Solar": 80.1,
+   "Nuclear": 168.6,
+   "Otras": 41.7
+  },
+  "renovable": 0.6227,
+  "demanda": 553.6
+ },
+ "2026-10-19": {
+  "gen": {
+   "Hidráulica": 69.7,
+   "Ciclo combinado (gas)": 159.7,
+   "Eólica": 142.0,
+   "Solar": 96.3,
+   "Nuclear": 168.9,
+   "Otras": 62.8
+  },
+  "renovable": 0.4585,
+  "demanda": 649.4
+ },
+ "2026-10-20": {
+  "gen": {
+   "Hidráulica": 60.6,
+   "Ciclo combinado (gas)": 150.2,
+   "Eólica": 140.2,
+   "Solar": 139.1,
+   "Nuclear": 169.0,
+   "Otras": 66.7
+  },
+  "renovable": 0.4862,
+  "demanda": 650.9
+ },
+ "2026-10-21": {
+  "gen": {
+   "Hidráulica": 45.7,
+   "Ciclo combinado (gas)": 121.2,
+   "Eólica": 175.7,
+   "Solar": 180.4,
+   "Nuclear": 169.0,
+   "Otras": 61.2
+  },
+  "renovable": 0.549,
+  "demanda": 650.6
+ },
+ "2026-10-22": {
+  "gen": {
+   "Hidráulica": 44.4,
+   "Ciclo combinado (gas)": 150.1,
+   "Eólica": 128.3,
+   "Solar": 184.5,
+   "Nuclear": 160.4,
+   "Otras": 63.4
+  },
+  "renovable": 0.5058,
+  "demanda": 658.2
+ },
+ "2026-10-23": {
+  "gen": {
+   "Hidráulica": 33.6,
+   "Ciclo combinado (gas)": 91.5,
+   "Eólica": 234.3,
+   "Solar": 168.4,
+   "Nuclear": 156.1,
+   "Otras": 51.7
+  },
+  "renovable": 0.6104,
+  "demanda": 655.4
+ },
+ "2026-10-24": {
+  "gen": {
+   "Hidráulica": 37.5,
+   "Ciclo combinado (gas)": 99.4,
+   "Eólica": 125.1,
+   "Solar": 173.5,
+   "Nuclear": 145.6,
+   "Otras": 49.0
+  },
+  "renovable": 0.5539,
+  "demanda": 578.5
+ },
+ "2026-10-25": {
+  "gen": {
+   "Hidráulica": 25.5,
+   "Ciclo combinado (gas)": 78.1,
+   "Eólica": 193.6,
+   "Solar": 150.2,
+   "Nuclear": 151.7,
+   "Otras": 45.0
+  },
+  "renovable": 0.593,
+  "demanda": 559.7
+ },
+ "2026-10-26": {
+  "gen": {
+   "Hidráulica": 55.0,
+   "Ciclo combinado (gas)": 136.3,
+   "Eólica": 94.2,
+   "Solar": 202.5,
+   "Nuclear": 145.3,
+   "Otras": 54.6
+  },
+  "renovable": 0.5288,
+  "demanda": 638.2
+ },
+ "2026-10-27": {
+  "gen": {
+   "Hidráulica": 62.1,
+   "Ciclo combinado (gas)": 156.5,
+   "Eólica": 122.1,
+   "Solar": 165.0,
+   "Nuclear": 145.2,
+   "Otras": 62.2
+  },
+  "renovable": 0.5074,
+  "demanda": 662.0
+ },
+ "2026-10-28": {
+  "gen": {
+   "Hidráulica": 65.7,
+   "Ciclo combinado (gas)": 171.7,
+   "Eólica": 108.9,
+   "Solar": 188.4,
+   "Nuclear": 145.5,
+   "Otras": 64.9
+  },
+  "renovable": 0.5041,
+  "demanda": 659.4
+ },
+ "2026-10-29": {
+  "gen": {
+   "Hidráulica": 73.7,
+   "Ciclo combinado (gas)": 220.6,
+   "Eólica": 40.2,
+   "Solar": 176.8,
+   "Nuclear": 145.6,
+   "Otras": 70.0
+  },
+  "renovable": 0.4182,
+  "demanda": 660.5
+ },
+ "2026-10-30": {
+  "gen": {
+   "Hidráulica": 77.1,
+   "Ciclo combinado (gas)": 235.0,
+   "Eólica": 34.4,
+   "Solar": 155.7,
+   "Nuclear": 145.6,
+   "Otras": 71.9
+  },
+  "renovable": 0.3895,
+  "demanda": 655.9
+ },
+ "2026-10-31": {
+  "gen": {
+   "Hidráulica": 50.1,
+   "Ciclo combinado (gas)": 157.6,
+   "Eólica": 66.1,
+   "Solar": 172.8,
+   "Nuclear": 145.6,
+   "Otras": 58.0
+  },
+  "renovable": 0.4648,
+  "demanda": 576.1
+ }
+}
