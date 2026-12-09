@@ -63,3 +63,16 @@ def test_premios_del_mes():
 def test_perfiles_incluyen_el_mes_en_curso_sin_puntos():
     p = extras.perfiles([mes("2026-12", False, ("Ana", 1, 100.0))], {})
     assert p[0]["meses"][0]["puntos"] is None
+
+
+def test_tarjeta_de_resumen(tmp_path):
+    import json
+    from pathlib import Path
+
+    import resumen
+    r = json.loads(Path("resultados/2026-11.json").read_text(encoding="utf-8"))
+    fichero = tmp_path / "resumen.png"
+    resumen.tarjeta(r, fichero, 166.66, "Octubre 2026")
+    assert fichero.stat().st_size > 10_000
+    frases = resumen.datos_curiosos(r, 166.66, "Octubre 2026")
+    assert frases[2].startswith("Frente a octubre de 2026: +1,23")

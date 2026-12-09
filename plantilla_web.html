@@ -213,7 +213,7 @@ button.boton { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .mes .m { font-size: 1.2rem; font-weight: 600; margin-top: 4px; }
 .mes .m small { font-size: 0.7em; font-weight: 400; color: var(--ink-2); }
 .mes .g { color: var(--ink-2); font-size: 0.88rem; margin-top: 4px; overflow-wrap: anywhere; }
-.mes .links { margin-top: 8px; font-size: 0.88rem; display: flex; gap: 12px; }
+.mes .links { margin-top: 8px; font-size: 0.88rem; display: flex; flex-wrap: wrap; gap: 4px 12px; }
 
 /* Precios de cada día */
 .pestanas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
@@ -846,7 +846,9 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     const a2 = el("a", null, "Excel"); a2.href = h.xlsx;
     const a3 = el("a", null, "Precios"); a3.href = "#bloque-precios";
     a3.addEventListener("click", () => mostrarMes(h.mes));
-    l.append(a1, a2, a3); c.append(l);
+    l.append(a1, a2, a3);
+    if (h.resumen) { const a4 = el("a", null, "Resumen"); a4.href = h.resumen; a4.target = "_blank"; l.append(a4); }
+    c.append(l);
     $("historial").append(c);
   });
 

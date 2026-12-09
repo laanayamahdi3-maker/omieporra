@@ -29,6 +29,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import extras  # cálculos opcionales para la web (si fallan, no paran nada)
+import resumen  # tarjeta de resumen de cada mes terminado
 import matplotlib
 
 matplotlib.use("Agg")  # sin ventana: necesario en GitHub Actions
@@ -460,10 +461,13 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
     historial = []
     meses = []  # precios de cada día de todos los meses, para la tabla de la web
     todos = []  # todos los resultados, para la clasificación general
-    for fichero in sorted(CARPETA_RESULTADOS.glob("*.json"), reverse=True):
+    ficheros = sorted(CARPETA_RESULTADOS.glob("*.json"), reverse=True)
+    for n, fichero in enumerate(ficheros):
         r = json.loads(fichero.read_text(encoding="utf-8"))
         if r["mes"] == resultado["mes"]:
             r = resultado
+        tarjeta = tarjeta_resumen(r, ficheros[n + 1] if n + 1 < len(ficheros) else None,
+                                  nueva=r is resultado, carpeta=carpeta)
         for ext in ("png", "xlsx"):
             origen = Path(f"omieporra_{r['mes']}.{ext}")
             if origen.exists():
@@ -478,6 +482,7 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
             "apuesta_ganador": ganador["apuesta"] if ganador else None,
             "png": f"omieporra_{r['mes']}.png",
             "xlsx": f"omieporra_{r['mes']}.xlsx",
+            "resumen": tarjeta,
         })
         meses.append({
             "mes": r["mes"],
@@ -519,6 +524,25 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
     portada(datos, plantilla, carpeta)
 
 
+def tarjeta_resumen(r, fichero_anterior, nueva, carpeta):
+    """Imagen de resumen de un mes terminado (resultados/resumen_AAAA-MM.png), copiada a la web.
+    Se dibuja una vez al terminar el mes; devuelve su nombre, o None si el mes sigue en curso."""
+    if not r.get("final"):
+        return None
+    nombre = f"resumen_{r['mes']}.png"
+    fichero = CARPETA_RESULTADOS / nombre
+    try:
+        if nueva or not fichero.exists():
+            anterior = json.loads(fichero_anterior.read_text(encoding="utf-8")) if fichero_anterior else {}
+            resumen.tarjeta(r, fichero, anterior.get("media"), anterior.get("mes_nombre"))
+            print(f"  Tarjeta de resumen: {fichero}")
+        (carpeta / nombre).write_bytes(fichero.read_bytes())
+        return nombre
+    except Exception as e:  # noqa: BLE001 - lo extra nunca para la web
+        print(f"  AVISO: sin tarjeta de resumen de {r['mes']}: {e}")
+        return None
+
+
 def portada(datos, plantilla_porra, carpeta):
     """Crea web/index.html: la página de inicio, con unas pocas cifras en directo.
     Usa los mismos colores que la porra (los copia de plantilla_web.html)."""
@@ -535,6 +559,8 @@ def portada(datos, plantilla_porra, carpeta):
         "cierre_proximo": datos["cierre_proximo"],
         "apuestas_proximo": len(datos["apuestas_proximo"]),
         "actualizado": datos["actualizado"],
+        "resumen": next(({"mes_nombre": h["mes_nombre"], "png": h["resumen"]}
+                         for h in datos["historial"] if h.get("resumen")), None),
     }
     inicio = plantilla_porra.index("<style>") + len("<style>")
     tokens = plantilla_porra[inicio:plantilla_porra.index("* { box-sizing")].strip()
