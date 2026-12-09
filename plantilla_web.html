@@ -95,6 +95,15 @@ h2 { font-size: 1.15rem; margin: 0; }
 .muted { color: var(--muted); }
 .num { font-variant-numeric: tabular-nums; }
 
+/* Menú */
+.menu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 0 0 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+.menu .marca-menu { font-weight: 700; color: var(--ink); text-decoration: none; }
+.menu ul { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0; padding: 0; }
+.menu ul a { color: var(--ink-2); text-decoration: none; font-size: 0.95rem; }
+.menu ul a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+html { scroll-behavior: smooth; }
+h2[id] { scroll-margin-top: 16px; }
+
 /* Cabecera */
 header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .marca { color: var(--ink-2); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.02em; }
@@ -272,6 +281,16 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
 </head>
 <body>
 <div class="wrap">
+  <nav class="menu" aria-label="Menú principal">
+    <a class="marca-menu" href="index.html">⚡ OMIEporra</a>
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="#h-ranking">Competición</a></li>
+      <li><a href="#h-detalle">Análisis</a></li>
+      <li><a href="#h-comparar">Comparar días</a></li>
+      <li><a href="#h-fuentes">Aprender</a></li>
+    </ul>
+  </nav>
   <header>
     <div>
       <div class="marca">⚡ OMIEporra · mercado diario de OMIE (España)</div>

@@ -9,7 +9,8 @@ Genera:
     omieporra_AAAA-MM.xlsx  (hojas "Ranking" y "Datos OMIE")
     omieporra_AAAA-MM.png   (gráfica)
     resultados/AAAA-MM.json (resumen del mes para la web)
-    web/index.html          (página para GitHub Pages, desde plantilla_web.html)
+    web/index.html          (portada para GitHub Pages, desde plantilla_inicio.html)
+    web/porra.html          (la porra completa, desde plantilla_web.html)
 
 Si OMIE no responde, si un fichero tiene un formato raro o si faltan datos que
 ya deberían estar publicados, el script termina con error (código 1) y explica
@@ -51,6 +52,7 @@ URL_FORMULARIO = os.environ.get("APUESTAS_URL", "").strip()
 URL_FORMULARIO_APOSTAR = os.environ.get("FORMULARIO_URL", "").strip()
 CARPETA_RESULTADOS = Path("resultados")
 PLANTILLA_WEB = Path("plantilla_web.html")
+PLANTILLA_INICIO = Path("plantilla_inicio.html")
 ZONA = ZoneInfo("Europe/Madrid")
 INTENTOS = 4
 
@@ -452,7 +454,7 @@ def guardar_resultado(tabla_ranking, tabla_datos, etiqueta, ahora, extra=None):
 
 
 def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
-    """Crea web/index.html (para GitHub Pages) a partir de plantilla_web.html,
+    """Crea web/porra.html y la portada web/index.html (para GitHub Pages),
     y copia ahí las gráficas y Excels de todos los meses."""
     carpeta.mkdir(exist_ok=True)
     historial = []
@@ -513,7 +515,33 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
     # "<\/" evita que un nombre con "</script>" rompa la página
     json_datos = json.dumps(datos, ensure_ascii=False).replace("</", "<\\/")
     plantilla = PLANTILLA_WEB.read_text(encoding="utf-8")
-    (carpeta / "index.html").write_text(plantilla.replace("/*__DATOS__*/", json_datos), encoding="utf-8")
+    (carpeta / "porra.html").write_text(plantilla.replace("/*__DATOS__*/", json_datos), encoding="utf-8")
+    portada(datos, plantilla, carpeta)
+
+
+def portada(datos, plantilla_porra, carpeta):
+    """Crea web/index.html: la página de inicio, con unas pocas cifras en directo.
+    Usa los mismos colores que la porra (los copia de plantilla_web.html)."""
+    primeros = [f for f in datos["ranking"] if f["puesto"] == 1]
+    resumen = {
+        "mes_nombre": datos["mes_nombre"],
+        "media": datos["media"],
+        "final": datos["final"],
+        "dias": len(datos["dias"]),
+        "dias_mes": datos["dias_mes"],
+        "lider": {"nombre": " / ".join(f["nombre"] for f in primeros), "apuesta": primeros[0]["apuesta"]} if primeros else None,
+        "participantes": len(datos["ranking"]),
+        "proximo_nombre": datos["proximo_nombre"],
+        "cierre_proximo": datos["cierre_proximo"],
+        "apuestas_proximo": len(datos["apuestas_proximo"]),
+        "actualizado": datos["actualizado"],
+    }
+    inicio = plantilla_porra.index("<style>") + len("<style>")
+    tokens = plantilla_porra[inicio:plantilla_porra.index("* { box-sizing")].strip()
+    json_resumen = json.dumps(resumen, ensure_ascii=False).replace("</", "<\\/")
+    html = PLANTILLA_INICIO.read_text(encoding="utf-8")
+    html = html.replace("/*__TOKENS__*/", tokens).replace("/*__DATOS__*/", json_resumen)
+    (carpeta / "index.html").write_text(html, encoding="utf-8")
 
 
 # ---------------------------------------------------------------- principal

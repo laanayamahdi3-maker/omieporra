@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMIEporra</title>
+<meta name="description" content="Competición de previsión del precio de la luz en España y panel para entender el mercado eléctrico, con datos diarios de OMIE.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+/*__TOKENS__*/
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--media); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px 48px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Menú */
+.menu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.menu .marca { font-weight: 700; color: var(--ink); text-decoration: none; }
+.menu ul { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0; padding: 0; }
+.menu ul a { color: var(--ink-2); text-decoration: none; font-size: 0.95rem; }
+.menu ul a:hover, .menu ul a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Portada */
+.portada { padding: 56px 0 32px; max-width: 760px; }
+.etiqueta { display: inline-block; color: var(--ink-2); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1.05; letter-spacing: -0.02em; margin: 10px 0 16px; }
+.lema { font-size: clamp(1.05rem, 2.4vw, 1.25rem); color: var(--ink-2); margin: 0; max-width: 640px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.boton {
+  display: inline-block; background: var(--media); color: #fff; text-decoration: none;
+  font-weight: 600; padding: 12px 20px; border-radius: 10px;
+}
+.boton:hover { filter: brightness(1.08); }
+.boton.secundario { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+
+/* Cifras en directo */
+.cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cifra { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+.cifra .l { color: var(--ink-2); font-size: 0.88rem; }
+.cifra .v { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 650; line-height: 1.15; margin-top: 4px; letter-spacing: -0.01em; }
+.cifra .v small { font-size: 0.5em; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+.cifra .n { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+/* Secciones */
+h2 { font-size: 1.4rem; margin: 48px 0 6px; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); margin: 0; }
+.pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; counter-reset: paso; }
+.paso { border-top: 2px solid var(--media); padding-top: 12px; }
+.paso b { display: block; margin-bottom: 4px; }
+.paso b::before { counter-increment: paso; content: counter(paso) ". "; color: var(--media); }
+.paso p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+.tarjetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.tarjeta {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+  color: var(--ink); text-decoration: none; transition: border-color 0.15s;
+}
+.tarjeta:hover { border-color: var(--media); }
+.tarjeta .icono { font-size: 1.6rem; line-height: 1; }
+.tarjeta b { font-size: 1.1rem; }
+.tarjeta p { margin: 0; color: var(--ink-2); font-size: 0.95rem; flex: 1; }
+.tarjeta .ir { color: var(--media); font-weight: 600; font-size: 0.95rem; }
+
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+@media (max-width: 720px) {
+  .cifras, .pasos, .tarjetas { grid-template-columns: 1fr; }
+  .portada { padding: 36px 0 24px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="menu" aria-label="Menú principal">
+    <a class="marca" href="index.html">⚡ OMIEporra</a>
+    <ul>
+      <li><a href="index.html" aria-current="page">Inicio</a></li>
+      <li><a href="porra.html#h-ranking">Competición</a></li>
+      <li><a href="porra.html#h-detalle">Análisis</a></li>
+      <li><a href="porra.html#h-fuentes">Aprender</a></li>
+    </ul>
+  </nav>
+
+  <section class="portada">
+    <span class="etiqueta">Mercado eléctrico español · datos de OMIE</span>
+    <h1>¿Cuánto costará la luz el mes que viene?</h1>
+    <p class="lema">OMIEporra es una competición de clase para predecir el precio medio mensual del mercado diario de electricidad,
+      y un panel para entender por qué sube y baja. Se actualiza sola cada día con los datos oficiales.</p>
+    <div class="acciones">
+      <a class="boton" href="porra.html">Ver la porra</a>
+      <a class="boton secundario" id="apostar" href="porra.html#bloque-proximo" hidden>Apostar</a>
+    </div>
+  </section>
+
+  <section class="cifras" aria-label="Cifras en directo">
+    <div class="cifra"><div class="l" id="c1-l">Media del mes</div><div class="v num" id="c1-v"></div><div class="n" id="c1-n"></div></div>
+    <div class="cifra"><div class="l" id="c2-l">Va primero</div><div class="v" id="c2-v"></div><div class="n" id="c2-n"></div></div>
+    <div class="cifra"><div class="l" id="c3-l"></div><div class="v num" id="c3-v"></div><div class="n" id="c3-n"></div></div>
+  </section>
+
+  <h2>Cómo funciona</h2>
+  <p class="sub">Tres pasos, cada mes.</p>
+  <div class="pasos">
+    <div class="paso"><b>Apuesta</b><p>Antes del día 1, cada participante predice el precio medio del mes siguiente en €/MWh.</p></div>
+    <div class="paso"><b>Se descargan los precios</b><p>Cada día se descargan los precios del mercado diario de OMIE, por cuartos de hora, y se recalcula la media.</p></div>
+    <div class="paso"><b>Gana quien más se acerque</b><p>Al cerrar el mes, gana la apuesta más cercana a la media real. Cada puesto suma puntos para la clasificación general.</p></div>
+  </div>
+
+  <h2>Explora</h2>
+  <p class="sub">Todo está en la misma página de la porra, por apartados.</p>
+  <div class="tarjetas">
+    <a class="tarjeta" href="porra.html#h-ranking">
+      <span class="icono" aria-hidden="true">🏆</span><b>Competición</b>
+      <p>Clasificación del mes, apuestas del mes siguiente, clasificación general por puntos, premios y perfil de cada participante.</p>
+      <span class="ir">Ver la clasificación →</span>
+    </a>
+    <a class="tarjeta" href="porra.html#h-detalle">
+      <span class="icono" aria-hidden="true">📊</span><b>Análisis</b>
+      <p>Indicadores del mes, curva del día, mapa de calor, España frente a Portugal, otros años y comparador de días.</p>
+      <span class="ir">Entender el precio →</span>
+    </a>
+    <a class="tarjeta" href="porra.html#h-fuentes">
+      <span class="icono" aria-hidden="true">📚</span><b>Aprender</b>
+      <p>Fuentes para informarse antes de apostar y un glosario con los conceptos básicos del mercado eléctrico.</p>
+      <span class="ir">Fuentes y glosario →</span>
+    </a>
+  </div>
+
+  <footer>
+    <span>Datos: <a href="https://www.omie.es/" target="_blank" rel="noopener">OMIE</a>, precio marginal del mercado diario en España.</span>
+    <span id="actualizado"></span>
+  </footer>
+</div>
+
+<script id="datos" type="application/json">/*__DATOS__*/</script>
+<script>
+(function () {
+  "use strict";
+  const D = JSON.parse(document.getElementById("datos").textContent);
+  const $ = (id) => document.getElementById(id);
+  const f2 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const conUnidad = (caja, v) => { caja.textContent = f2.format(v) + " "; const u = document.createElement("small"); u.textContent = "€/MWh"; caja.append(u); };
+
+  $("c1-l").textContent = D.final ? "Media final de " + D.mes_nombre : "Media de " + D.mes_nombre + " hasta hoy";
+  conUnidad($("c1-v"), D.media);
+  $("c1-n").textContent = D.final ? "Mes terminado" : "Día " + D.dias + " de " + D.dias_mes;
+
+  if (D.lider) {
+    $("c2-l").textContent = D.final ? "Ganó " + D.mes_nombre : "Va primero en " + D.mes_nombre;
+    $("c2-v").textContent = D.lider.nombre;
+    $("c2-n").textContent = "Apostó " + f2.format(D.lider.apuesta) + " · " + D.participantes + " participantes";
+  } else {
+    $("c2-v").textContent = "—";
+    $("c2-n").textContent = "Sin apuestas este mes";
+  }
+
+  const cierre = new Date(D.cierre_proximo);
+  const quedan = Math.ceil((cierre - new Date()) / 86400000);
+  if (quedan > 0) {
+    $("c3-l").textContent = "Apuestas para " + D.proximo_nombre;
+    $("c3-v").textContent = quedan === 1 ? "1 día" : quedan + " días";
+    $("c3-n").textContent = "para que se cierren · " + D.apuestas_proximo + (D.apuestas_proximo === 1 ? " apuesta" : " apuestas") + " ya";
+    $("apostar").hidden = false;
+  } else {
+    $("c3-l").textContent = "Apuestas para " + D.proximo_nombre;
+    $("c3-v").textContent = "Cerradas";
+    $("c3-n").textContent = D.apuestas_proximo + " apuestas";
+  }
+  $("actualizado").textContent = "Última actualización: " + D.actualizado + ".";
+})();
+</script>
+</body>
+</html>
