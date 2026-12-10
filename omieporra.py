@@ -30,6 +30,7 @@ from zoneinfo import ZoneInfo
 
 import extras  # cálculos opcionales para la web (si fallan, no paran nada)
 import fuentes_ree  # generación por tecnología y demanda (Red Eléctrica, sin token)
+import fuentes_gas  # precio diario del gas (MIBGAS, sin token)
 import prevision  # previsión del tiempo (Open-Meteo) y «El modelo»
 import resumen  # tarjeta de resumen de cada mes terminado
 import matplotlib
@@ -492,7 +493,7 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
             "final": r["final"],
             "media": r["media"],
             "dias_mes": r["dias_mes"],
-            "dias": con_datos_ree(r),
+            "dias": con_precio_gas(r, con_datos_ree(r)),
             "otros_anios": r.get("otros_anios", []),
         })
         todos.append(r)
@@ -520,6 +521,10 @@ def pagina_web(resultado, proximo, apuestas_proximo, carpeta=Path("web")):
     except Exception as e:  # noqa: BLE001 - lo extra nunca para la web
         print(f"  AVISO: sin clasificación general: {e}")
     try:
+        datos["gas_meses"] = fuentes_gas.medias_mensuales(datetime.now(ZONA).date())
+    except Exception as e:  # noqa: BLE001 - lo extra nunca para la web
+        print(f"  AVISO: sin precios del gas: {e}")
+    try:
         datos["prevision"] = prevision.calcular(todos, resultado["mes"], proximo, datetime.now(ZONA).date())
     except Exception as e:  # noqa: BLE001 - lo extra nunca para la web
         print(f"  AVISO: sin previsión del tiempo ni modelo: {e}")
@@ -540,6 +545,18 @@ def con_datos_ree(r):
         print(f"  AVISO: sin datos de REE de {r['mes']}: {e}")
         return r["dias"]
     return [dict(d, ree=ree[d["fecha"]]) if d["fecha"] in ree else d for d in r["dias"]]
+
+
+def con_precio_gas(r, dias):
+    """Los días con el precio del gas de MIBGAS (€/MWh) añadido en "gas".
+    Si MIBGAS falla, los días quedan igual."""
+    try:
+        anio, mes = map(int, r["mes"].split("-"))
+        gas = fuentes_gas.datos_mes(anio, mes, datetime.now(ZONA).date())
+    except Exception as e:  # noqa: BLE001 - lo extra nunca para la web
+        print(f"  AVISO: sin precio del gas de {r['mes']}: {e}")
+        return dias
+    return [dict(d, gas=gas[d["fecha"]]) if d["fecha"] in gas else d for d in dias]
 
 
 def tarjeta_resumen(r, fichero_anterior, nueva, carpeta):
