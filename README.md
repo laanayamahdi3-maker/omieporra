@@ -11,6 +11,7 @@ Este repositorio descarga solo los datos de OMIE todos los días, calcula la med
 | `apuestas/AAAA-MM.csv` | Apuestas apuntadas a mano para un mes concreto; mandan sobre el formulario. |
 | `omieporra.py` | El programa que descarga OMIE y calcula todo. |
 | `fuentes_ree.py` | Descarga de Red Eléctrica (REData, sin token) la generación por tecnología y la demanda de la península. Guarda copia en `datos/ree/`. |
+| `fuentes_gas.py` | Descarga de MIBGAS (sin token) el precio diario del gas natural en España. Guarda copia en `datos/gas/`. |
 | `prevision.py` | Previsión de viento y sol (Open-Meteo, sin token) y «El modelo», que predice el precio con esos datos. Guarda el tiempo en `datos/tiempo/` y su apuesta de cada mes en `datos/modelo/`. |
 | `resumen.py` | Dibuja la tarjeta de resumen de cada mes terminado. |
 | `extras.py` | Cálculos opcionales para la web (curva del día, Portugal, otros años, rivales, clasificación general, premios y perfiles). |
@@ -78,7 +79,8 @@ El título de la primera debe contener «por qué» o «argumento», y el de la 
 - **Entender el precio** empieza con los **indicadores del mes**: cuarto de hora más caro y más barato, diferencia media en un día, volatilidad (desviación típica) y periodos a 0 o negativos, más una gráfica con el máximo, la media y el mínimo de cada día.
 - **Lo que viene: previsión y El modelo 🤖:** viento y sol previstos para los próximos 16 días y la predicción de «El modelo» (una regresión lineal: precio ≈ a + b·viento + c·sol + d·fin de semana, aprendida con los últimos 90 días). Se ve cuánto acierta en las últimas semanas y su error medio. Su predicción para el mes siguiente queda fijada el día 1 y desde entonces compite como rival 🤖 en «Así va el mes».
 - **Cómo se produjo la luz** (en «Entender el precio»): electricidad de cada día por tecnología (hidráulica, gas, eólica, solar, nuclear y otras), % renovable, demanda y un gráfico de puntos «¿más renovables, luz más barata?» con su correlación. Datos públicos de Red Eléctrica, que llegan con unos días de retraso.
-- **Comparar dos días:** eliges dos fechas y ves sus curvas por cuarto de hora y una tabla con media, extremos, volatilidad, Portugal, periodos a 0 y, si REE ya los ha publicado, renovable, eólica, solar, gas, nuclear y demanda.
+- **El precio del gas** (en «Entender el precio»): precio diario del gas (MIBGAS) junto al de la luz, cambio frente al mes anterior, cuánto cuesta el gas necesario para producir 1 MWh de luz y el gas mes a mes del último año. No se usa en «El modelo»: se probó y apenas mejoraba su error (26,6 → 26,1 €/MWh), porque estos meses el gas ha estado casi quieto.
+- **Comparar dos días:** eliges dos fechas y ves sus curvas por cuarto de hora y una tabla con media, extremos, volatilidad, Portugal, periodos a 0, precio del gas y, si REE ya los ha publicado, renovable, eólica, solar, gas, nuclear y demanda.
 - **Clasificación general** (meses terminados) por **puntos**: 1º 10, 2º 7, 3º 5, 4º 3 y 1 por participar. A igualdad, más victorias y menor error medio.
 - **Premios** (no suman puntos): 🎯 Francotirador, 📈 Optimista y 📉 Pesimista de cada mes; 🧠 Analista, ⚖️ Regular y 🔥 Remontada de todos los meses.
 - **Perfiles**: historial de cada participante (apuesta, media real, puesto y puntos de cada mes).

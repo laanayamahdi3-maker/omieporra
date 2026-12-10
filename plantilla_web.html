@@ -1106,6 +1106,44 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     }
   }
 
+  // ---------- Precio del gas (MIBGAS)
+  const EFICIENCIA_CICLO = 0.55; // una central de gas convierte ~55 % del gas en electricidad
+  const mesGas = (mm) => { const [a, n] = mm.split("-").map(Number); return MESES[n - 1] + " " + a; };
+  function pintarGas(cont, m) {
+    const conGas = m.dias.filter((d) => d.gas != null);
+    if (!conGas.length) { vacio(cont, "Sin precios del gas todavía: aparecerán en la próxima actualización."); return; }
+    cont.append(el("p", "sub", "Precio del gas natural en España cada día (MIBGAS, el mercado ibérico del gas). " +
+      "Cuando hacen falta centrales de gas, suelen ser ellas las que ponen el precio de la luz: si el gas sube, esas horas la luz sube."));
+    const mediaGas = conGas.reduce((a, d) => a + d.gas, 0) / conGas.length;
+    const mediaLuz = conGas.reduce((a, d) => a + d.precio, 0) / conGas.length;
+    const lista = D.gas_meses || [];
+    const i = lista.findIndex((x) => x.mes === m.mes);
+    const antes = i > 0 ? lista[i - 1] : null;
+    const fi = el("div", "fichas cuatro");
+    [
+      ["Gas, media del mes", eur(mediaGas) + " €/MWh", conGas.length + " días" + (m.final ? "" : " (provisional)")],
+      ["Frente al mes anterior", antes ? signo(mediaGas - antes.media) + " €/MWh" : "—",
+        antes ? mesGas(antes.mes) + ": " + eur(antes.media) + " €/MWh" : "sin datos del mes anterior"],
+      ["Coste del gas para hacer 1 MWh de luz", eur(mediaGas / EFICIENCIA_CICLO) + " €/MWh",
+        "una central de gas gasta unos " + eur(1 / EFICIENCIA_CICLO) + " MWh de gas por cada MWh de luz (sin contar el CO₂)"],
+      ["Precio de la luz esos días", eur(mediaLuz) + " €/MWh", "media de OMIE en los mismos " + conGas.length + " días"],
+    ].forEach(([l, v, nota]) => { const f = el("div", "ficha"); f.append(el("div", "l", l), el("div", "v", v), el("div", "l", nota)); fi.append(f); });
+    cont.append(fi);
+    const sG = [
+      { nombre: "Luz (OMIE)", color: "var(--media)", valores: m.dias.map((d) => d.precio) },
+      { nombre: "Gas (MIBGAS)", color: "var(--t2)", valores: m.dias.map((d) => (d.gas != null ? d.gas : null)) },
+    ];
+    leyenda(cont, sG);
+    const g = el("div", "grafica"); cont.append(g);
+    graficaLineas(g, m.dias.map((d) => fecha(d.fecha)), sG, 5, "Precio diario de la luz y del gas en " + m.mes_nombre);
+    if (lista.length >= 3) {
+      cont.append(el("p", "sub", "El gas mes a mes (últimos " + lista.length + " meses):"));
+      const sM = [{ nombre: "Gas, media del mes", color: "var(--t2)", valores: lista.map((x) => x.media) }];
+      const g2 = el("div", "grafica"); cont.append(g2);
+      graficaLineas(g2, lista.map((x) => MESES[Number(x.mes.slice(5)) - 1].slice(0, 3) + " " + x.mes.slice(2, 4)), sM, 2, "Precio medio del gas de cada mes");
+    }
+  }
+
   // Barras apiladas: GWh de cada tecnología por día, con recuadro al pasar el ratón
   function barrasApiladas(caja, dias, mesNombre) {
     caja.innerHTML = "";
@@ -1335,6 +1373,10 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     cont.append(el("h3", null, "Cómo se produjo la luz"));
     pintarRee(cont, m);
 
+    // 0c) El precio del gas (MIBGAS)
+    cont.append(el("h3", null, "El precio del gas"));
+    pintarGas(cont, m);
+
     // 1) Curva del día: media de cada cuarto de hora, laborables y fines de semana
     cont.append(el("h3", null, "La curva del día"));
     cont.append(el("p", "sub", "Precio medio de cada cuarto de hora del mes. A mediodía suele bajar por la solar y al anochecer sube."));
@@ -1473,6 +1515,7 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
     fila("Volatilidad (desviación típica)", ra.desv, rb.desv);
     if (a.pt !== undefined && b.pt !== undefined) fila("Precio medio en Portugal (€/MWh)", a.pt, b.pt);
     fila("Cuartos de hora a 0 o negativos", ra.ceros, rb.ceros, String);
+    if (a.gas != null && b.gas != null) fila("Gas (MIBGAS, €/MWh)", a.gas, b.gas);
     if (a.ree && b.ree) {
       fila("Renovable (%)", a.ree.renovable * 100, b.ree.renovable * 100);
       ["Eólica", "Solar", "Hidráulica", "Ciclo combinado (gas)", "Nuclear"].forEach((n) => fila(n + " (GWh)", a.ree.gen[n] || 0, b.ree.gen[n] || 0));
