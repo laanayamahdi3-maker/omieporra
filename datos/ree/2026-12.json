@@ -150,21 +150,33 @@
    "Eólica": 86.0,
    "Solar": 138.3,
    "Nuclear": 146.0,
-   "Otras": 72.7
+   "Otras": 72.8
   },
   "renovable": 0.4101,
   "demanda": 641.9
  },
  "2026-12-14": {
   "gen": {
-   "Hidráulica": 76.0,
-   "Ciclo combinado (gas)": 276.7,
-   "Eólica": 94.8,
+   "Hidráulica": 75.8,
+   "Ciclo combinado (gas)": 286.1,
+   "Eólica": 96.1,
+   "Solar": 141.1,
+   "Nuclear": 146.0,
+   "Otras": 76.6
+  },
+  "renovable": 0.3996,
+  "demanda": 761.5
+ },
+ "2026-12-15": {
+  "gen": {
+   "Hidráulica": 81.2,
+   "Ciclo combinado (gas)": 309.2,
+   "Eólica": 63.5,
    "Solar": 136.4,
    "Nuclear": 146.0,
-   "Otras": 71.4
+   "Otras": 73.6
   },
-  "renovable": 0.4025,
-  "demanda": 742.8
+  "renovable": 0.3665,
+  "demanda": 765.0
  }
 }
