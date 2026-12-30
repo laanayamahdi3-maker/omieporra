@@ -2,9 +2,9 @@
  "mes": "2026-12",
  "mes_nombre": "Diciembre 2026",
  "dias_mes": 31,
- "final": false,
- "actualizado": "29/12/2026 22:03",
- "media": 169.48,
+ "final": true,
+ "actualizado": "30/12/2026 21:32",
+ "media": 165.78,
  "dias": [
   {
    "fecha": "2026-12-01",
@@ -3275,6 +3275,115 @@
    "pt": 161.58,
    "distintos": 0,
    "periodos_totales": 96
+  },
+  {
+   "fecha": "2026-12-31",
+   "periodos": 96,
+   "precio": 54.7,
+   "media": 165.78,
+   "min": 0.84,
+   "max": 106.16,
+   "cuartos": [
+    97.94,
+    82.52,
+    78.47,
+    73.0,
+    68.36,
+    64.72,
+    62.18,
+    57.68,
+    54.61,
+    54.2,
+    54.19,
+    52.94,
+    53.94,
+    51.81,
+    51.81,
+    50.68,
+    50.0,
+    48.42,
+    48.42,
+    47.29,
+    51.39,
+    51.39,
+    51.81,
+    53.94,
+    54.2,
+    54.61,
+    54.61,
+    58.05,
+    62.25,
+    66.3,
+    69.46,
+    71.18,
+    75.42,
+    82.52,
+    83.07,
+    82.52,
+    78.47,
+    70.24,
+    63.86,
+    54.2,
+    53.94,
+    48.42,
+    40.0,
+    22.42,
+    10.0,
+    3.0,
+    1.95,
+    1.09,
+    2.0,
+    1.25,
+    1.09,
+    1.07,
+    1.07,
+    1.07,
+    1.07,
+    1.0,
+    1.0,
+    0.92,
+    1.0,
+    0.92,
+    0.84,
+    1.0,
+    1.09,
+    3.3,
+    6.03,
+    34.0,
+    51.81,
+    62.18,
+    62.25,
+    74.0,
+    92.06,
+    105.0,
+    99.13,
+    98.36,
+    103.41,
+    106.16,
+    105.0,
+    103.32,
+    100.48,
+    100.0,
+    98.24,
+    98.03,
+    96.0,
+    90.0,
+    87.56,
+    82.52,
+    79.92,
+    73.06,
+    79.53,
+    73.67,
+    71.55,
+    69.3,
+    68.36,
+    63.2,
+    62.48,
+    61.88
+   ],
+   "pt": 54.7,
+   "distintos": 0,
+   "periodos_totales": 96
   }
  ],
  "ranking": [
@@ -3282,37 +3391,37 @@
    "puesto": 1,
    "nombre": "Julián Mateo",
    "apuesta": 166.14,
-   "diferencia": -3.34
+   "diferencia": 0.36
   },
   {
    "puesto": 2,
-   "nombre": "Imanol",
-   "apuesta": 172.89,
-   "diferencia": 3.41
+   "nombre": "Javier Calás",
+   "apuesta": 165.0,
+   "diferencia": -0.78
   },
   {
    "puesto": 3,
-   "nombre": "Javier Calás",
-   "apuesta": 165.0,
-   "diferencia": -4.48
+   "nombre": "Imanol",
+   "apuesta": 172.89,
+   "diferencia": 7.11
   },
   {
    "puesto": 4,
    "nombre": "Víctor González",
    "apuesta": 142.0,
-   "diferencia": -27.48
+   "diferencia": -23.78
   },
   {
    "puesto": 5,
    "nombre": "Mahdi",
    "apuesta": 135.0,
-   "diferencia": -34.48
+   "diferencia": -30.78
   },
   {
    "puesto": 6,
    "nombre": "Estela Ardit Martínez",
    "apuesta": 121.0,
-   "diferencia": -48.48
+   "diferencia": -44.78
   }
  ],
  "rivales": [
@@ -3320,19 +3429,19 @@
    "nombre": "🤖 Persistencia",
    "apuesta": 167.89,
    "explicacion": "La media del mes anterior (11/2026).",
-   "diferencia": -1.59
+   "diferencia": 2.11
   },
   {
    "nombre": "🤖 Últimos 7 días",
    "apuesta": 197.09,
    "explicacion": "La media de los últimos 7 días del mes anterior.",
-   "diferencia": 27.61
+   "diferencia": 31.31
   },
   {
    "nombre": "🤖 Año pasado",
    "apuesta": 77.91,
    "explicacion": "La media del mismo mes del año anterior (12/2025).",
-   "diferencia": -91.57
+   "diferencia": -87.87
   }
  ],
  "otros_anios": [
